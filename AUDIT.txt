@@ -1,0 +1,11 @@
+AUDIT - Thand Suraksha v9 (19 Dec 2026)
+Verified: backend tests pass incl. demo scores 14/57/87 at age 72, 73 at age 40 cold-snap,
+bad age/JSON do not crash, check-in without SNS honestly returns alert_sent=false.
+Frontend: sections + How-to tab, Marathi/Hindi/English full switching, JS syntax OK,
+screenshots checked, reasons/source localised, today (not tomorrow) temperature,
+supported-place dropdown, voice transcript shown, medical disclaimer shown.
+Claims removed: DynamoDB, morning check-in automation, family-informed without SNS.
+Remaining manual (Pranav): AWS deploy + budget alert, API URL paste, HTTPS host,
+SNS confirm, phone mic + Marathi voice test, repo push, demo video, submission.
+Security: no secrets in code, SNS ARN via env, age clamped 1-120, XSS-safe text rendering.
+After deploy: restrict CORS origin, API throttling (alert endpoint could spam SNS).

@@ -1,0 +1,13 @@
+THAND SURAKSHA - SUBMISSION PACK (v20, claims checked against code 19 Dec)
+Writeup: Voice companion for ageing parents in winter. Ask in Marathi/Hindi/English, get one
+GREEN/YELLOW/RED decision with an explainable cold-risk score (temperature + age + fog), spoken
+advice in the same language, a How-to-Use tab with an example in all three languages, family SNS
+alert and "I am fine" check-in when SNS is deployed (app reports honestly if not sent).
+Rules decide the score, live Open-Meteo weather for today, any-place search, 3-day cold calendar, risk dial + meter, live conditions, Day/Night mode, A+ text, SOS 112, WhatsApp family share, judge demo tour, labelled demo modes for judges.
+AWS: HTTPS static frontend (S3+CloudFront/Amplify), API Gateway, Lambda Python, optional SNS.
+No DynamoDB claim - not used in this MVP.
+Demo <3min: 0-25 hook, grandpa 6AM asks in Marathi. 25-75 cold-snap RED card + reasons + spoken
+advice. 75-105 change age 72->40, score 87->73, formula. 105-135 Hindi/English switch + How-to tab.
+135-165 AWS console: Lambda/API/SNS + live mode. 165-180 impact + Team 4 Daku.
+Checklist 20 Dec: deploy morning, paste API URL, phone mic test on HTTPS, freeze 11AM,
+record demo, README live link + screenshots, submit afternoon, save confirmation screenshot.

@@ -1,0 +1,75 @@
+THAND SURAKSHA QA AUDIT - v16 audited, v17 fixed (19 Dec 2026)
+Line numbers refer to v16 frontend/index.html unless backend noted.
+
+CRITICAL
+1. Scenario modes missing from <select id="mode"> (v16:233) - setting select value to
+   pune-moderate/nashik-safe silently invalidated it and fell back to live weather.
+   Fixed v16->v17: both options added; verified Shirpur 87 / Pune 38 / Nashik 18.
+
+HIGH
+2. fetch() had no timeout or HTTP-status check (v16:484,525,569,627) - a hung/rate-limited
+   API could freeze the check forever. Fixed with fetchJSON() AbortController 8s + res.ok.
+3. Mic permission denied silently auto-ran check (v16:552) - elderly user got no explanation.
+   Fixed: localized micDenied message in Marathi/Hindi/English, no silent check.
+4. Empty/invalid age produced NaN score (v16:558, +$('age').value).
+   Fixed: clampAge() parses, clamps 1-120, defaults 72.
+5. API error JSON without score would crash render (v16:569).
+   Fixed: validate typeof score/level, else fall back to standalone scoring.
+6. Backend CORS preflight ran full handler (backend lambda_function.py:14).
+   Fixed: OPTIONS returns 204 with Allow-Methods/Headers, no scoring/SNS. Test added.
+
+MEDIUM
+7. speechSynthesis used unguarded (v16:394,556,620,639) - crashes where TTS unsupported.
+   Fixed: single speak() helper with feature check.
+8. WhatsApp message missed temperature (v16:449). Fixed: city + temp + risk + advice,
+   encodeURIComponent kept, saved family number used when present.
+9. Cache-fallback weather hid demo badge (v16 syncDemoBadge) - simulated data looked live.
+   Fixed: badge shows for demo AND cache-fallback, hides only for live.
+10. Empty place silently became Shirpur. Fixed: empty place shows not-found message.
+11. Backend forecast tmin could be null (lambda_function.py forecast list).
+    Fixed: null coalesces to 6.0.
+12. Drawer had no aria-expanded / Escape close. Fixed both.
+
+LOW
+13. Dead CSS .headbtns/.themebtn (v16:63,82-83) after buttons moved to drawer. Removed.
+14. Header title could collide with hamburger at 360px. Fixed header padding + overflow-x hidden.
+15. Duplicate icon prefixes in drawer labels. Removed.
+
+VERIFIED OK (no bug)
+- All $('id') references resolve to defined ids (automated check: missing = []).
+- Score/dial/meter/chips all render from the same r.score; scenarios 87/38/18 verified.
+- tel:112 link present; WhatsApp URL-encoded; XSS-safe textContent rendering (1 innerHTML
+  use only clears a container).
+- Backend tests pass incl. bad age/JSON, unknown place, check-in honesty, OPTIONS 204.
+- 360px and 430px screenshots: no horizontal scrolling, tap targets >=48px.
+- Dark mode + large text apply to cards, drawer, chips (screenshots checked).
+
+KEY FIXED SNIPPETS (complete, copy-paste ready)
+async function fetchJSON(url, opts, ms){
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), ms || 8000);
+  try{
+    const res = await fetch(url, Object.assign({}, opts || {}, {signal: ctl.signal}));
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return await res.json();
+  } finally { clearTimeout(timer); }
+}
+function speak(text){
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = $('lang').value; speechSynthesis.speak(u);
+}
+function clampAge(){
+  const n = parseInt($('age').value, 10);
+  const age = Number.isFinite(n) ? Math.max(1, Math.min(120, n)) : 72;
+  $('age').value = age; return age;
+}
+
+EXTERNAL CROSS-CHECK FIXES (v20, 19 Dec 2026)
+- Backend DEMO now includes pune-moderate/nashik-safe (was falling through to live weather
+  when AWS API connected). Backend demo + live both return conditions and 3-day forecast.
+- 0C falsy bug fixed: raw_min is not None check (evaluate(0,72,False) == 74, tested).
+- Reasons degree symbol unified to °C backend/frontend.
+- judgeTour() now syncs demo badge + city chips. Nashik added to backend PLACES.
+- Tests added for pune-moderate 38 yellow, nashik-safe 18 green, conditions/forecast, 0C.

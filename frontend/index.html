@@ -1,0 +1,741 @@
+<!doctype html>
+<html lang="mr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thand Suraksha — आजोबा, आज बाहेर जाऊ का?</title>
+<meta name="description" content="Voice companion for ageing parents in winter: ask in Marathi, Hindi or English and get one green/yellow/red decision with an explainable cold-risk score.">
+<meta name="theme-color" content="#e67e22">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>">
+<style>
+*{box-sizing:border-box}
+:root{--orange:#e67e22;--orange2:#f39c3c;--green:#2e7d32;--ink:#222;--muted:#5b5348;--line:#ecd9b8;--card:#fff}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;color:var(--ink);
+ background:linear-gradient(180deg,#fff3df 0,#fff8ec 320px,#fdf6ea 100%);min-height:100vh}
+main{max-width:780px;margin:0 auto;padding:22px 16px 44px}
+header{text-align:center;margin:6px 0 18px;padding:26px 18px 22px;border-radius:26px;color:#fff;
+ background:linear-gradient(135deg,#d35400,#e67e22 55%,#f39c3c);box-shadow:0 12px 30px rgba(211,84,0,.28)}
+h1{font-size:42px;margin:0 0 6px;letter-spacing:.01em}
+.tagline{font-size:22px;margin:0;opacity:.96}
+section{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;margin:16px 0;
+ box-shadow:0 6px 22px rgba(120,72,0,.08)}
+h2{font-size:19px;margin:0 0 14px;color:#9a5a00;letter-spacing:.02em}
+.grid{display:grid;grid-template-columns:1fr 110px 150px;gap:12px}
+@media(max-width:620px){.grid{grid-template-columns:1fr 1fr}.grid label:first-child{grid-column:1/-1}h1{font-size:34px}}
+label{display:block;font-size:15px;color:var(--muted)}
+input,select{width:100%;font-size:20px;padding:12px;margin-top:6px;border:1.5px solid #d8c49a;border-radius:14px;background:#fff;color:var(--ink)}
+input:focus,select:focus,button:focus-visible{outline:3px solid #f5b041;outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.placechip{width:auto;font-size:16px;font-weight:600;padding:8px 14px;border-radius:999px;background:#fff3df;color:#8a5200;border:1px solid var(--line)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.actions{grid-template-columns:1fr}}
+button{font-size:23px;font-weight:700;padding:18px 16px;border:0;border-radius:16px;cursor:pointer;width:100%;
+ transition:transform .12s ease,box-shadow .12s ease}
+button:hover{transform:translateY(-1px)}button:active{transform:translateY(0)}
+.primary{background:linear-gradient(135deg,var(--orange),var(--orange2));color:#fff;box-shadow:0 8px 20px rgba(230,126,34,.35)}
+.voice{background:linear-gradient(135deg,#1e6b24,var(--green));color:#fff;box-shadow:0 8px 20px rgba(46,125,50,.30)}
+.secondary{background:#f3e5cf;color:#333}.alert{background:#fdecea;color:#8b1a1a}
+.result{font-size:30px;padding:28px 22px;border-radius:20px;background:#f4f1ea;line-height:1.4;text-align:center;
+ min-height:118px;display:flex;flex-direction:column;justify-content:center;gap:6px;border:2px solid transparent}
+.result.green{background:linear-gradient(180deg,#e7f6ea,#d9f0de);border-color:#9ed3a8}
+.result.yellow{background:linear-gradient(180deg,#fff6d8,#ffedb5);border-color:#ecd27a}
+.result.red{background:linear-gradient(180deg,#ffe9e7,#ffd9d4);border-color:#f0a49c}
+.result small{font-size:15px;color:#666}
+.meter{height:16px;border-radius:999px;background:linear-gradient(90deg,#43a047 0 30%,#f9a825 30% 65%,#e53935 65% 100%);
+ margin:16px 4px 4px;position:relative;opacity:.28}
+.meter.on{opacity:1}
+.meter i{position:absolute;top:-5px;width:6px;height:26px;border-radius:3px;background:#222;left:0;transition:left .6s ease}
+.chip{display:inline-block;background:#fff8ec;border:1px solid #d8b978;border-radius:999px;padding:7px 13px;margin:10px 4px 0;font-size:16px}
+#reasons{text-align:center}
+.forecast{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.day{background:#fffaf1;border:1px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center}
+.day b{display:block;font-size:16px;color:#8a5200}.day .icon{font-size:26px}.day span{display:block;font-size:16px;color:var(--muted)}
+details{background:#fff;border:1px dashed #c9a86a;border-radius:20px;padding:16px 20px;margin:16px 0}
+summary{font-size:18px;font-weight:700;cursor:pointer;color:#9a5a00}
+.note{font-size:16px;color:var(--muted);line-height:1.5}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 6px}
+.tab{background:#f3e5cf;color:#333;font-size:20px;padding:16px 14px;line-height:1.35}
+.tab.active{background:linear-gradient(135deg,var(--orange),var(--orange2));color:#fff;box-shadow:0 8px 20px rgba(230,126,34,.30)}
+.langrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px}
+.langbtn{background:#f3e5cf;color:#333;font-size:19px;padding:12px}
+.langbtn.active{background:var(--green);color:#fff}
+.howtext{font-size:19px;line-height:1.65;text-align:left}
+.howtext ol{padding-left:26px;margin:8px 0}
+.example{background:#fff8ec;border:1px solid #d8b978;border-radius:16px;padding:16px;margin-top:16px}
+.example h3{margin:0 0 8px;font-size:20px;color:#9a5a00}
+body.night{background:linear-gradient(180deg,#071426,#0b2748 55%,#123a5e);color:#eaf4ff}
+body.night header{background:linear-gradient(135deg,#0e2a4a,#14507e);box-shadow:0 14px 34px rgba(0,0,0,.45);border:1px solid #2b6ea3}
+body.night section,body.night details{background:rgba(13,38,66,.94);border-color:#2b6ea3;box-shadow:0 10px 26px rgba(0,0,0,.35)}
+body.night h2,body.night summary,body.night .day b,body.night .example h3{color:#8fd3ff}
+body.night label,body.night .note,body.night .result small,body.night .day span{color:#b9d4ea}
+body.night input,body.night select{background:#0a2038;color:#fff;border-color:#2b6ea3}
+body.night .tab,body.night .secondary,body.night .langbtn,body.night .placechip{background:#123a5e;color:#d9ecff;border-color:#2b6ea3}
+body.night .tab.active,body.night .primary{background:linear-gradient(135deg,#ff8a3d,#ffb347);color:#231100}
+body.night .voice{background:linear-gradient(135deg,#00a896,#02c39a)}
+body.night .alert{background:#4a1620;color:#ffb4ab}
+body.night .result{background:#0a2038;color:#eaf4ff}
+body.night .result.red{background:linear-gradient(180deg,#4a1620,#641c28);border-color:#ff7b72}
+body.night .result.green{background:#0d3527;border-color:#2e7d5b}
+body.night .result.yellow{background:#453a10;border-color:#a98a2c}
+body.night .chip,body.night .day,body.night .example{background:#0a2038;border-color:#2b6ea3;color:#eaf4ff}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+main{position:relative;z-index:1}
+body.large{font-size:19px}body.large .result{font-size:35px}body.large button{font-size:26px}
+body.large .note,body.large label{font-size:18px}
+.conditions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.cond{background:#fff3df;border:1px solid var(--line);border-radius:14px;padding:9px 13px;font-size:16px;font-weight:600}
+body.night .cond{background:#0a2038;border-color:#2b6ea3;color:#d9ecff}
+.dialwrap{position:relative;width:150px;height:150px;margin:18px auto 2px}
+.dial{width:150px;height:150px;transform:rotate(-90deg)}
+.dial-bg{fill:none;stroke:#eadfc8;stroke-width:11}
+body.night .dial-bg{stroke:#1d3d5f}
+.dial-fg{fill:none;stroke:#e53935;stroke-width:11;stroke-linecap:round;
+ stroke-dasharray:326.7;stroke-dashoffset:326.7;transition:stroke-dashoffset .9s ease,stroke .3s ease}
+.dial-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:2px}
+.dial-num b{font-size:44px}.dial-num span{font-size:17px;color:var(--muted)}
+body.night .dial-num span{color:#b9d4ea}
+#b-share{grid-column:1/-1}
+.sos{display:block;text-align:center;text-decoration:none;font-size:23px;font-weight:800;padding:18px 16px;
+ border-radius:16px;background:linear-gradient(135deg,#b91c1c,#dc2626);color:#fff;
+ box-shadow:0 8px 20px rgba(185,28,28,.35);grid-column:1/-1}
+.stack{text-align:center;color:var(--muted);font-size:15px;line-height:1.7;margin-top:22px}
+body.night .stack{color:#8fb3d1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}#snow{display:none}}
+
+/* Village Sunrise day theme (Pranav choice 19 Dec) */
+body:not(.night){background:#f7ecd7;color:#2b2118;font-family:Georgia,'Noto Serif Devanagari',serif}
+body:not(.night) header{background:#14532d;border-radius:10px;box-shadow:7px 7px 0 #d97706;color:#fff}
+body:not(.night) section,body:not(.night) details{background:#fffaf0;border:2px solid #14532d;border-radius:10px;box-shadow:5px 5px 0 #e7d3ac}
+body:not(.night) h2,body:not(.night) summary,body:not(.night) .day b,body:not(.night) .example h3{color:#14532d;text-transform:uppercase;letter-spacing:.07em;font-size:16px}
+body:not(.night) button{border-radius:10px;font-family:inherit}
+body:not(.night) .tab,body:not(.night) .secondary,body:not(.night) .langbtn,body:not(.night) .placechip{background:#efe0c3;color:#2b2118;border:1px solid #c9a86a;box-shadow:none}
+body:not(.night) .tab.active,body:not(.night) .primary{background:#b91c1c;color:#fff;box-shadow:4px 4px 0 #7f1d1d}
+body:not(.night) .voice{background:#14532d;color:#fff;box-shadow:4px 4px 0 #052e16}
+body:not(.night) .alert{background:#fee2e2;color:#7f1d1d}
+body:not(.night) input,body:not(.night) select{border-radius:10px;border:1.5px solid #14532d;background:#fff;font-family:inherit}
+body:not(.night) .result{border-radius:10px;background:#f3ead6}
+body:not(.night) .result.red{background:#fee2e2;border-color:#b91c1c}
+body:not(.night) .result.green{background:#dcfce7;border-color:#14532d}
+body:not(.night) .result.yellow{background:#fef3c7;border-color:#d97706}
+body:not(.night) .chip,body:not(.night) .day,body:not(.night) .example,body:not(.night) .cond{border-radius:10px;background:#fff7e6;border-color:#c9a86a}
+body:not(.night) .dial-bg{stroke:#e7d3ac}
+body:not(.night) .sos{border-radius:10px;box-shadow:4px 4px 0 #7f1d1d}
+body:not(.night) .stack{color:#6b5a43}
+
+.demobadge{text-align:center;background:#b91c1c;color:#fff;font-weight:800;font-size:16px;
+ padding:9px 14px;border-radius:999px;margin:0 auto 12px;max-width:420px}
+.readbtn{width:auto;display:block;margin:22px auto 6px;font-size:19px;padding:12px 22px;border-radius:999px;
+ background:#14532d;color:#fff}
+body.night .readbtn{background:#00a896;color:#04241f}
+.why{text-align:center;font-weight:800;font-size:18px;margin:16px 0 2px;color:#14532d}
+body.night .why{color:#8fd3ff}
+.meter i{transition:none}
+.result{padding:34px 24px;line-height:1.5}
+.note{font-size:16.5px}
+.day span{font-weight:700;font-size:17px}
+.day .icon{font-size:30px;margin:4px 0}
+body:not(.night) header{box-shadow:4px 4px 0 #d97706}
+body:not(.night) .tab.active,body:not(.night) .primary{box-shadow:3px 3px 0 #7f1d1d}
+body:not(.night) #b-fine{background:#dcfce7;color:#14532d;border:2px solid #14532d}
+body:not(.night) #b-alert{background:#fef3c7;color:#92400e;border:2px solid #d97706}
+body.night #b-fine{background:#0d3527;color:#7ee2ae;border:2px solid #2e7d5b}
+body.night #b-alert{background:#453a10;color:#fcd34d;border:2px solid #a98a2c}
+.placechip.active{background:#14532d!important;color:#fff!important;border-color:#14532d!important}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(20,83,45,.45)}70%{box-shadow:0 0 0 16px rgba(20,83,45,0)}100%{box-shadow:0 0 0 0 rgba(20,83,45,0)}}
+.voice.listening{animation:pulse 1.2s ease-out infinite}
+.menubtn{position:absolute;left:14px;top:14px;width:48px;height:48px;padding:0;font-size:26px;
+ border-radius:12px;background:rgba(255,255,255,.20);color:#fff;border:1.5px solid rgba(255,255,255,.6)}
+.overlay{position:fixed;inset:0;background:rgba(20,16,8,.45);z-index:40}
+.drawer{position:fixed;top:0;left:0;height:100dvh;width:min(320px,86vw);z-index:50;overflow-y:auto;
+ background:#fffaf0;color:#2b2118;padding:22px 20px 32px;transform:translateX(-105%);
+ transition:transform .28s ease;box-shadow:6px 0 24px rgba(0,0,0,.25);font-family:Georgia,serif}
+.drawer.open{transform:translateX(0)}
+body.night .drawer{background:#0d2642;color:#eaf4ff}
+.drawer h2{color:#14532d;margin:0 44px 16px 0}body.night .drawer h2{color:#8fd3ff}
+.drawer h3{color:#14532d;margin:22px 0 8px;font-size:17px}body.night .drawer h3{color:#8fd3ff}
+.drawer-close{position:absolute;right:14px;top:14px;width:44px;height:44px;padding:0;font-size:20px;
+ border-radius:10px;background:#efe0c3;color:#2b2118}
+body.night .drawer-close{background:#123a5e;color:#fff}
+.drawerbtn{display:block;width:100%;text-align:left;font-size:19px;font-weight:600;padding:15px 16px;
+ margin:10px 0;border-radius:10px;background:#efe0c3;color:#2b2118;border:1px solid #c9a86a}
+body.night .drawerbtn{background:#123a5e;color:#eaf4ff;border-color:#2b6ea3}
+.drawer label{margin:10px 0}.drawer input{font-size:18px;padding:12px}
+.scenarios{display:grid;gap:10px;margin:4px 0 14px}
+.scenario{font-size:18px;padding:15px 14px;text-align:left;border-radius:10px;color:#2b2118}
+.red-s{background:#fee2e2;border:2px solid #b91c1c}
+.yellow-s{background:#fef3c7;border:2px solid #d97706}
+.green-s{background:#dcfce7;border:2px solid #14532d}
+body:not(.night) header{box-shadow:0 4px 10px rgba(0,0,0,.14)}
+body:not(.night) .tab.active,body:not(.night) .primary{box-shadow:0 4px 10px rgba(0,0,0,.14)}
+.day{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.day span{font-weight:700}
+.stack{color:#4d4030;font-weight:600}body.night .stack{color:#b9d4ea}
+.voice.listening{border:3px solid #dc2626}
+body.large .chip,body.large .cond,body.large .day span{font-size:20px}
+body.large .note{font-size:19px}
+button,a.sos{min-height:48px}
+html,body{overflow-x:hidden}
+header{padding-left:64px;padding-right:64px}
+@media(max-width:430px){header{padding-left:58px;padding-right:14px}h1{font-size:31px}}
+.drawer input{width:100%}
+#fam-save{text-align:center}
+.drawer h2{margin-bottom:20px}
+.drawer-close{top:12px}
+@media(max-width:400px){h1{font-size:1.65rem;white-space:nowrap}.tagline{font-size:19px}}
+.result>div:nth-child(2){white-space:nowrap}
+body.night .voice,body.night .primary{color:#0f1f18}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.voice.listening{animation:none}}
+</style></head>
+<body><canvas id="snow" aria-hidden="true"></canvas>
+<main>
+<header style="position:relative">
+  <button id="menu-btn" class="menubtn" onclick="openDrawer()" aria-label="Menu" aria-expanded="false">☰</button>
+  <h1>🛡️ Thand Suraksha</h1>
+  <p class="tagline" id="tagline"></p>
+</header>
+<div id="drawer-overlay" class="overlay" onclick="closeDrawer()" hidden></div>
+<aside id="drawer" class="drawer" aria-label="Settings menu">
+  <button class="drawer-close" onclick="closeDrawer()" aria-label="Close">✕</button>
+  <h2 id="drawer-title"></h2>
+  <button id="theme-btn" class="drawerbtn" onclick="toggleTheme()"></button>
+  <button id="text-btn" class="drawerbtn" onclick="toggleText()"></button>
+  <button id="drawer-how" class="drawerbtn" onclick="closeDrawer();showTab('how')"></button>
+  <h3 id="drawer-cities"></h3>
+  <div class="chips">
+    <button class="placechip" onclick="setPlace('Shirpur');closeDrawer()">Shirpur</button>
+    <button class="placechip" onclick="setPlace('Dhule');closeDrawer()">Dhule</button>
+    <button class="placechip" onclick="setPlace('Nashik');closeDrawer()">Nashik</button>
+    <button class="placechip" onclick="setPlace('Pune');closeDrawer()">Pune</button>
+    <button class="placechip" onclick="setPlace('Delhi');closeDrawer()">Delhi</button>
+  </div>
+  <h3 id="drawer-family"></h3>
+  <label><span id="l-famname"></span><input id="fam-name" autocomplete="off" placeholder="उदा. मुलगा / राजू"></label>
+  <label><span id="l-famphone"></span><input id="fam-phone" type="tel" inputmode="tel" placeholder="98XXXXXXXX"></label>
+  <button id="fam-save" class="drawerbtn primary" onclick="saveFamily()"></button>
+  <p class="note" id="fam-saved"></p>
+  <button id="drawer-demo" class="drawerbtn" onclick="closeDrawer();openJudge()"></button>
+</aside>
+<div id="demo-badge" class="demobadge" hidden></div>
+<nav class="tabs">
+  <button class="tab active" id="tab-app" onclick="showTab('app')"></button>
+  <button class="tab" id="tab-how" onclick="showTab('how')"></button>
+</nav>
+<div id="panel-app">
+
+<section aria-label="Parent setup">
+  <h2 id="h-setup"></h2>
+  <div class="grid">
+    <label><span id="l-place"></span><input id="place" value="Shirpur" list="places" autocomplete="off">
+        <datalist id="places"><option value="Shirpur"></option><option value="Dhule"></option>
+        <option value="Pune"></option><option value="Delhi"></option><option value="Nashik"></option>
+        <option value="Nagpur"></option><option value="Mumbai"></option></datalist></label>
+    <label><span id="l-age"></span><input id="age" type="number" value="72" min="1" max="120"></label>
+    <label><span id="l-lang"></span>
+      <select id="lang" onchange="applyLang()"><option value="mr-IN" selected>मराठी</option><option value="hi-IN">हिंदी</option><option value="en-IN">English</option></select>
+    </label>
+  </div>
+  <div class="chips">
+    <button class="placechip" onclick="setPlace('Shirpur')">Shirpur</button>
+    <button class="placechip" onclick="setPlace('Dhule')">Dhule</button>
+    <button class="placechip" onclick="setPlace('Nashik')">Nashik</button>
+    <button class="placechip" onclick="setPlace('Pune')">Pune</button>
+    <button class="placechip" onclick="setPlace('Delhi')">Delhi</button>
+  </div>
+</section>
+
+<section aria-label="Ask">
+  <h2 id="h-ask"></h2>
+  <div class="actions">
+    <button class="voice" id="b-voice" onclick="voice()"></button>
+    <button class="primary" id="b-check" onclick="check(false)"></button>
+  </div>
+</section>
+
+<section aria-label="Today decision">
+  <h2 id="h-decision"></h2>
+  <div id="card" class="result" aria-live="polite"></div>
+  <button id="b-read" class="readbtn" onclick="readAloud()" hidden></button>
+  <div class="conditions" id="conditions"></div>
+  <div class="dialwrap" id="dialwrap" hidden>
+    <svg viewBox="0 0 120 120" class="dial" role="img" aria-label="Risk score dial">
+      <circle cx="60" cy="60" r="52" class="dial-bg"></circle>
+      <circle cx="60" cy="60" r="52" class="dial-fg" id="dial-fg"></circle>
+    </svg>
+    <div class="dial-num"><b id="dial-score">0</b><span>/100</span></div>
+  </div>
+  <div class="meter" id="meter"><i id="meter-pin"></i></div>
+  <p class="why" id="why-risk" hidden></p>
+  <div id="reasons"></div>
+  <div class="forecast" id="forecast"></div>
+  <p class="note" id="heard"></p>
+  <p class="note" id="disclaimer"></p>
+</section>
+
+<section aria-label="Family">
+  <h2 id="h-family"></h2>
+  <div class="actions">
+    <button class="secondary" id="b-fine" onclick="fine()"></button>
+    <button class="alert" id="b-alert" onclick="check(true)"></button>
+    <a class="sos" id="b-sos" href="tel:112"></a>
+    <button class="secondary" id="b-share" onclick="shareWhatsApp()"></button>
+  </div>
+<p class="note" id="last-checkin"></p>
+</section>
+
+<details id="judge-box">
+  <summary>Judge demo mode (tap to open)</summary>
+  <p class="note">Demo modes use fixed weather inputs on purpose, so judges can see GREEN, YELLOW and RED.
+  The score is still calculated from temperature + age + fog — change the age and the score changes.
+  Live mode uses real Open-Meteo weather for the place.</p>
+  <label>Mode
+    <button class="primary" id="b-tour" onclick="judgeTour()" style="margin:12px 0"></button>
+    <div class="scenarios">
+      <button class="scenario red-s" onclick="scenario('Shirpur','cold-snap')">🔴 Shirpur · Extreme cold &amp; fog · 87</button>
+      <button class="scenario yellow-s" onclick="scenario('Pune','pune-moderate')">🟡 Pune · Moderate · 38</button>
+      <button class="scenario green-s" onclick="scenario('Nashik','nashik-safe')">🟢 Nashik · Safe · 18</button>
+    </div>
+    <select id="mode">
+      <option value="live">Live weather</option>
+      <option value="mild">Demo: mild morning (12°C, no fog)</option>
+      <option value="foggy">Demo: foggy morning (7°C, fog)</option>
+      <option value="pune-moderate">Demo: Pune moderate (6°C)</option>
+      <option value="nashik-safe">Demo: Nashik safe (9.3°C)</option>
+      <option value="cold-snap">Demo: cold-snap (2°C, dense fog)</option>
+    </select>
+  </label>
+</details>
+</div>
+<div id="panel-how" hidden>
+<section aria-label="How to use">
+  <div class="langrow">
+    <button class="langbtn active" id="how-mr" onclick="showHow('mr-IN')">मराठी</button>
+    <button class="langbtn" id="how-hi" onclick="showHow('hi-IN')">हिंदी</button>
+    <button class="langbtn" id="how-en" onclick="showHow('en-IN')">English</button>
+  </div>
+  <div class="howtext" id="how-content"></div>
+</section>
+</div>
+<footer class="stack">AWS Lambda · API Gateway · SNS · S3 + CloudFront · Open-Meteo<br>
+  Team 4 Daku · Winter Hacks 2026</footer>
+</main>
+<script>
+const API = "https://8qdb73bb7d.execute-api.ap-southeast-2.amazonaws.com/check";
+const $ = id => document.getElementById(id);
+const PLACES = {shirpur:[21.35,74.88], dhule:[20.90,74.78], pune:[18.52,73.86], delhi:[28.61,77.21]};
+
+const I18N = {
+"mr-IN":{tagline:"आजोबा, आज बाहेर जाऊ का?",setup:"1 · माहिती",place:"गाव / शहर",age:"वय",lang:"भाषा",
+ appTab:"🏠 मुख्य",howTab:"📖 कसे वापरावे",ask:"2 · विचारा",voice:"🎤 आवाजाने विचारा",check:"✅ आता तपासा",decision:"3 · आजचा निर्णय",
+ press:"बटण दाबा",family:"4 · कुटुंब",fine:"🙏 मी ठीक आहे",alert:"👨‍👩‍👧 कुटुंबाला कळवा",
+ green:"🟢 बाहेर जा",yellow:"🟡 सावधान",red:"🔴 घरी राहा",risk:"धोका",
+ advice:{red:"आज घरी राहा. खूप थंडी आणि धुके आहे, गरम कपडे घाला, औषध वेळेवर घ्या.",
+ yellow:"सावधान. ऊन आल्यानंतर बाहेर जा, गरम कपडे नक्की घाला.",
+ green:"आज बाहेर जाऊ शकता. हलके गरम जॅकेट घाला."},
+ fineMsg:"🙏 ठीक आहे, कुटुंबाला कळवले.",fineSpeak:"ठीक आहे",alertSent:"कुटुंबाला कळवले ✅",
+ alertNote:"कुटुंब सूचना साठी AWS SNS deploy लागेल",temp:"किमान तापमान",fogWord:"दाट धुके",checking:"तपासत आहे…",fineLocal:"🙏 ठीक आहे म्हणून नोंद झाली. कुटुंबाला संदेश पाठवण्यासाठी AWS deploy लागेल.",heard:"तुम्ही म्हणालात:",disclaimer:"हा धोका गुण अंदाज आहे, वैद्यकीय सल्ला नाही. त्रास होत असेल तर डॉक्टरांना भेटा.",srcLive:"थेट हवामान",srcDemo:"डेमो हवामान",srcCache:"जतन केलेले हवामान",forecast:"पुढील ३ दिवस",today:"आज",tomorrow:"उद्या",dayAfter:"परवा",notFound:"हे ठिकाण सापडले नाही. नाव तपासा किंवा Shirpur निवडा.",night:"🌙 रात्र मोड",day:"☀️ दिवस मोड",sos:"🆘 आपत्काल 112",share:"💬 WhatsApp वर कुटुंबाला पाठवा",tour:"▶ जज डेमो टूर",nowTemp:"आता",wind:"वारा",humidity:"आर्द्रता",sunrise:"सूर्योदय",lastFine:"शेवटची ठीक आहे नोंद:",noResult:"आधी तपासणी करा, मग पाठवा.",listening:"🎙️ ऐकत आहे… बोला",readAloud:"🔊 सल्ला पुन्हा ऐका",whyRisk:"धोका का वाढला?",demoActive:"⚠️ डेमो डेटा चालू आहे",bigText:"अ+ मोठे अक्षर",normalText:"अ- साधे अक्षर",menu:"मेनू",cities:"जतन केलेली शहरे",familyContact:"कुटुंब संपर्क",famName:"नाव",famPhone:"WhatsApp नंबर",save:"जतन करा",saved:"✅ जतन झाले",lastUpdate:"शेवटचे अपडेट:",micDenied:"🎙️ माइक परवानगी मिळाली नाही. ब्राउझर सेटिंगमध्ये माइक चालू करा किंवा ✅ आता तपासा दाबा.",famNamePh:"उदा. मुलगा / राजू"},
+"hi-IN":{tagline:"दादा जी, आज बाहर जाऊं क्या?",setup:"1 · जानकारी",place:"गाँव / शहर",age:"उम्र",lang:"भाषा",
+ appTab:"🏠 मुख्य",howTab:"📖 कैसे उपयोग करें",ask:"2 · पूछिए",voice:"🎤 आवाज़ से पूछिए",check:"✅ अभी जाँचिए",decision:"3 · आज का निर्णय",
+ press:"बटन दबाइए",family:"4 · परिवार",fine:"🙏 मैं ठीक हूँ",alert:"👨‍👩‍👧 परिवार को बताइए",
+ green:"🟢 बाहर जाइए",yellow:"🟡 सावधान",red:"🔴 घर पर रहिए",risk:"खतरा",
+ advice:{red:"आज घर पर रहो। बहुत ठंड और कोहरा है, गर्म कपड़े पहनो, दवाई समय पर लो।",
+ yellow:"सावधान। धूप निकलने के बाद बाहर जाओ, गर्म कपड़े ज़रूर पहनो।",
+ green:"आज बाहर जा सकते हो। हल्की गर्म जैकेट पहन लो।"},
+ fineMsg:"🙏 ठीक है, परिवार को बता दिया।",fineSpeak:"ठीक है",alertSent:"परिवार को बता दिया ✅",
+ alertNote:"परिवार अलर्ट के लिए AWS SNS deploy चाहिए",temp:"न्यूनतम तापमान",fogWord:"घना कोहरा",checking:"जाँच हो रही है…",fineLocal:"🙏 ठीक है, नोट हो गया। परिवार को संदेश भेजने के लिए AWS deploy चाहिए।",heard:"आपने कहा:",disclaimer:"यह खतरा अंक एक अनुमान है, चिकित्सा सलाह नहीं। तकलीफ़ हो तो डॉक्टर से मिलिए।",srcLive:"लाइव मौसम",srcDemo:"डेमो मौसम",srcCache:"सहेजा मौसम",forecast:"अगले 3 दिन",today:"आज",tomorrow:"कल",dayAfter:"परसों",notFound:"यह स्थान नहीं मिला। नाम जाँचिए या Shirpur चुनिए।",night:"🌙 रात मोड",day:"☀️ दिन मोड",sos:"🆘 आपातकाल 112",share:"💬 WhatsApp पर परिवार को भेजें",tour:"▶ जज डेमो टूर",nowTemp:"अभी",wind:"हवा",humidity:"नमी",sunrise:"सूर्योदय",lastFine:"आखिरी ठीक है नोट:",noResult:"पहले जाँच करें, फिर भेजें।",listening:"🎙️ सुन रहे हैं… बोलिए",readAloud:"🔊 सलाह फिर सुनें",whyRisk:"खतरा क्यों बढ़ा?",demoActive:"⚠️ डेमो डेटा चालू है",bigText:"अ+ बड़े अक्षर",normalText:"अ- सामान्य अक्षर",menu:"मेनू",cities:"सहेजे शहर",familyContact:"परिवार संपर्क",famName:"नाम",famPhone:"WhatsApp नंबर",save:"सहेजें",saved:"✅ सहेजा गया",lastUpdate:"आखिरी अपडेट:",micDenied:"🎙️ माइक अनुमति नहीं मिली। ब्राउज़र सेटिंग में माइक चालू करें या ✅ अभी जाँचें दबाएँ।",famNamePh:"उदा. बेटा / राजू"},
+"en-IN":{tagline:"Grandpa, should I go out today?",setup:"1 · Parent setup",place:"Place",age:"Age",lang:"Language",
+ appTab:"🏠 App",howTab:"📖 How to use",ask:"2 · Ask",voice:"🎤 Ask by voice",check:"✅ Check Now",decision:"3 · Today's decision",
+ press:"Press Check Now",family:"4 · Family",fine:"🙏 I am fine",alert:"👨‍👩‍👧 Alert Family",
+ green:"🟢 Go out",yellow:"🟡 Be careful",red:"🔴 Stay home",risk:"Risk",
+ advice:{red:"Stay home today. It is very cold and foggy, wear warm clothes and take medicine on time.",
+ yellow:"Be careful. Go out after the sun comes out, and wear warm clothes.",
+ green:"You can go out today. Wear a light warm jacket."},
+ fineMsg:"🙏 Okay, family has been informed.",fineSpeak:"Okay",alertSent:"Family alert sent ✅",
+ alertNote:"Family alert needs the AWS SNS deploy",temp:"Min temp",fogWord:"Dense fog",checking:"Checking…",fineLocal:"🙏 Marked as fine on this phone. Sending it to family needs the AWS deploy.",heard:"You said:",disclaimer:"This risk score is an estimate, not medical advice. See a doctor if unwell.",srcLive:"Live weather",srcDemo:"Demo weather",srcCache:"Saved weather",forecast:"Next 3 days",today:"Today",tomorrow:"Tomorrow",dayAfter:"Day after",notFound:"Place not found. Check the name or choose Shirpur.",night:"🌙 Night mode",day:"☀️ Day mode",sos:"🆘 Emergency 112",share:"💬 Send to family on WhatsApp",tour:"▶ Judge demo tour",nowTemp:"Now",wind:"Wind",humidity:"Humidity",sunrise:"Sunrise",lastFine:"Last I-am-fine:",noResult:"Check first, then send.",listening:"🎙️ Listening… speak now",readAloud:"🔊 Read advice aloud",whyRisk:"Why is the risk high?",demoActive:"⚠️ Demo data active",bigText:"A+ Large text",normalText:"A- Normal text",menu:"Menu",cities:"Saved cities",familyContact:"Family contact",famName:"Name",famPhone:"WhatsApp number",save:"Save",saved:"✅ Saved",lastUpdate:"Last updated:",micDenied:"🎙️ Mic permission denied. Enable mic in browser settings or tap Check now.",famNamePh:"e.g. Son / Raju"}
+};
+function t(){ return I18N[$('lang').value] || I18N['mr-IN']; }
+function setTheme(night){
+  document.body.classList.toggle('night', night);
+  try{ localStorage.setItem('thand-theme', night ? 'night' : 'day'); }catch(e){}
+  $('theme-btn').textContent = night ? t().day : t().night;
+}
+function toggleTheme(){ setTheme(!document.body.classList.contains('night')); }
+function applyLang(){
+  const x = t();
+  $('tagline').textContent = x.tagline;
+  $('theme-btn').textContent = document.body.classList.contains('night') ? x.day : x.night; $('h-setup').textContent = x.setup;
+  $('l-place').textContent = x.place; $('l-age').textContent = x.age; $('l-lang').textContent = x.lang;
+  $('tab-app').textContent = x.appTab; $('tab-how').textContent = x.howTab;
+  $('h-ask').textContent = x.ask; $('b-voice').textContent = x.voice; $('b-check').textContent = x.check;
+  $('h-decision').textContent = x.decision; $('h-family').textContent = x.family;
+  $('b-fine').textContent = x.fine; $('b-alert').textContent = x.alert;
+  $('b-sos').textContent = x.sos;
+  $('b-share').textContent = x.share;
+  $('b-tour').textContent = x.tour;
+  $('b-read').textContent = x.readAloud;
+  $('why-risk').textContent = x.whyRisk;
+  $('demo-badge').textContent = x.demoActive;
+  $('text-btn').textContent = document.body.classList.contains('large') ? x.normalText : x.bigText;
+  syncDemoBadge(); syncChips();
+  $('drawer-title').textContent = '☰ ' + x.menu;
+  $('drawer-how').textContent = x.howTab;
+  $('drawer-cities').textContent = x.cities;
+  $('drawer-family').textContent = x.familyContact;
+  $('l-famname').textContent = x.famName;
+  $('l-famphone').textContent = x.famPhone;
+  $('fam-save').textContent = x.save;
+  $('fam-name').placeholder = x.famNamePh;
+  $('drawer-demo').textContent = x.tour;
+  showLastCheckin();
+  if (!$('card').dataset.done) $('card').textContent = x.press;
+  $('disclaimer').textContent = x.disclaimer;
+  document.documentElement.lang = $('lang').value.slice(0,2);
+}
+const DEMO = {mild:{tmin:12, fog:false}, foggy:{tmin:7, fog:true}, "cold-snap":{tmin:2, fog:true}, "pune-moderate":{tmin:6, fog:false}, "nashik-safe":{tmin:9.3, fog:false}};
+const DEMO_FORECAST = {mild:[12,11,13], foggy:[7,6,9], "cold-snap":[2,3,6], "pune-moderate":[6,7,10], "nashik-safe":[9.3,10,12]};
+let selectedCoords = null, lastResult = null;
+async function fetchJSON(url, opts, ms){
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), ms || 8000);
+  try{
+    const res = await fetch(url, Object.assign({}, opts || {}, {signal: ctl.signal}));
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return await res.json();
+  } finally { clearTimeout(timer); }
+}
+function speak(text){
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = $('lang').value; speechSynthesis.speak(u);
+}
+function syncDemoBadge(){ $('demo-badge').hidden = !DEMO[$('mode').value]; }
+function syncChips(){
+  const cur = $('place').value.trim().toLowerCase();
+  document.querySelectorAll('.placechip').forEach(c =>
+    c.classList.toggle('active', c.textContent.trim().toLowerCase() === cur));
+}
+function readAloud(){
+  if (!lastResult) return;
+  speak(lastResult.advice);
+}
+function openDrawer(){ $('drawer').classList.add('open'); $('drawer-overlay').hidden = false; $('menu-btn').setAttribute('aria-expanded','true'); }
+function closeDrawer(){ $('drawer').classList.remove('open'); $('drawer-overlay').hidden = true; $('menu-btn').setAttribute('aria-expanded','false'); }
+function openJudge(){ const d = $('judge-box'); d.open = true;
+  d.scrollIntoView({behavior:'smooth'}); }
+function saveFamily(){
+  try{ localStorage.setItem('thand-family', JSON.stringify(
+    {name:$('fam-name').value.trim(), phone:$('fam-phone').value.replace(/\D/g,'')})); }catch(e){}
+  $('fam-saved').textContent = t().saved;
+}
+function familyPhone(){
+  try{ return (JSON.parse(localStorage.getItem('thand-family')||'{}').phone||''); }catch(e){ return ''; }
+}
+async function scenario(place, mode){
+  $('place').value = place; $('age').value = 72; $('mode').value = mode;
+  syncChips(); syncDemoBadge();
+  document.querySelector('section[aria-label="Today decision"]')?.scrollIntoView({behavior:'smooth'});
+  await check(false);
+}
+function clampAge(){
+  const n = parseInt($('age').value, 10);
+  const age = Number.isFinite(n) ? Math.max(1, Math.min(120, n)) : 72;
+  $('age').value = age; return age;
+}
+function toggleText(){
+  const large = document.body.classList.toggle('large');
+  $('text-btn').textContent = large ? t().normalText : t().bigText;
+  try{ localStorage.setItem('thand-text', large ? 'large' : 'normal'); }catch(e){}
+}
+function showLastCheckin(){
+  let v = null; try{ v = localStorage.getItem('thand-last-fine'); }catch(e){}
+  $('last-checkin').textContent = v ? t().lastFine + ' ' + v : '';
+}
+function renderDial(score, level){
+  $('dialwrap').hidden = false;
+  const fg = $('dial-fg');
+  fg.style.stroke = {green:'#43a047',yellow:'#f9a825',red:'#e53935'}[level];
+  fg.style.strokeDashoffset = String(326.7 * (1 - score/100));
+  $('dial-score').textContent = score;
+}
+function renderConditions(c){
+  const x = t(), box = $('conditions'); box.textContent = '';
+  if (!c) return;
+  const items = [];
+  if (c.temp != null) items.push('🌡️ ' + x.nowTemp + ' ' + c.temp + '°C');
+  if (c.wind != null) items.push('💨 ' + x.wind + ' ' + c.wind + ' km/h');
+  if (c.humidity != null) items.push('💧 ' + x.humidity + ' ' + c.humidity + '%');
+  if (c.sunrise) items.push('🌅 ' + x.sunrise + ' ' + c.sunrise);
+  items.forEach(txt => { const d = document.createElement('span');
+    d.className = 'cond'; d.textContent = txt; box.appendChild(d); });
+}
+function shareWhatsApp(){
+  if (!lastResult){ $('card').textContent = t().noResult; return; }
+  const r = lastResult;
+  const msg = 'Thand Suraksha: ' + $('place').value + ', ' + r.tmin + '°C, ' + t().risk + ' ' + r.score + '/100 (' +
+    r.level.toUpperCase() + '). ' + r.advice;
+  const ph = familyPhone();
+  window.open('https://wa.me/' + (ph.length >= 10 ? (ph.length === 10 ? '91' + ph : ph) : '') + '?text=' + encodeURIComponent(msg), '_blank');
+}
+async function judgeTour(){
+  $('mode').value = 'cold-snap';
+  syncChips(); syncDemoBadge();
+  document.querySelector('section[aria-label="Today decision"]')?.scrollIntoView({behavior:'smooth'});
+  await check(false);
+  setTimeout(() => setTheme(true), 2600);
+}
+function saveProfile(){
+  try{ localStorage.setItem('thand-profile', JSON.stringify(
+    {place:$('place').value, age:$('age').value, lang:$('lang').value})); }catch(e){}
+}
+(function snow(){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv = $('snow'), ctx = cv.getContext('2d'); let W, H, flakes = [];
+  function size(){ W = cv.width = innerWidth; H = cv.height = innerHeight; }
+  size(); addEventListener('resize', size);
+  for (let i=0;i<55;i++) flakes.push({x:Math.random()*2000,y:Math.random()*1200,
+    r:1+Math.random()*2.4,v:.35+Math.random()*.8,ph:Math.random()*6.28});
+  (function draw(ts){
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle = document.body.classList.contains('night') ?
+      'rgba(220,240,255,.75)' : 'rgba(180,205,230,.55)';
+    flakes.forEach(f=>{ f.y += f.v; f.x += Math.sin(ts/1600 + f.ph)*.35;
+      if (f.y > H+4){ f.y = -4; f.x = Math.random()*W; }
+      ctx.beginPath(); ctx.arc(f.x % W, f.y, f.r, 0, 6.29); ctx.fill(); });
+    requestAnimationFrame(draw);
+  })(0);
+})();
+function setPlace(name){ $('place').value = name; selectedCoords = null; syncChips(); }
+async function resolvePlace(name){
+  const key = (name||'shirpur').trim().toLowerCase();
+  if (PLACES[key]) return {lat:PLACES[key][0], lon:PLACES[key][1], name:key};
+  if (selectedCoords && selectedCoords.name === key) return selectedCoords;
+  const u = 'https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&format=json&name=' + encodeURIComponent(name);
+  const d = await fetchJSON(u);
+  if (!d.results || !d.results.length) return null;
+  selectedCoords = {lat:d.results[0].latitude, lon:d.results[0].longitude, name:key};
+  return selectedCoords;
+}
+function renderForecast(days, age){
+  const x = t(), labels = [x.today, x.tomorrow, x.dayAfter], box = $('forecast');
+  box.textContent = '';
+  (days||[]).slice(0,3).forEach((d,i)=>{
+    const r = evaluate(d.tmin, age, !!d.fog, 'forecast');
+    const el = document.createElement('div'); el.className = 'day';
+    const icon = {green:'🟢',yellow:'🟡',red:'🔴'}[r.level];
+    el.innerHTML = '';
+    const b=document.createElement('b'); b.textContent = labels[i] || d.date || '';
+    const ic=document.createElement('div'); ic.className='icon'; ic.textContent=icon;
+    const sp=document.createElement('span'); sp.textContent = d.tmin + '°C · ' + x.risk + ' ' + r.score;
+    el.append(b,ic,sp); box.appendChild(el);
+  });
+}
+function evaluate(tmin, age, fog, source){
+  age = Math.max(1, Math.min(120, age || 70));
+  let score = 0; const reasons = [];
+  let p = Math.max(0, Math.round((10 - tmin) * 6)); score += p;
+  reasons.push(`Min temp ${tmin}°C (+${p})`);
+  p = Math.max(0, Math.round((age - 60) * 1.2)); score += p;
+  reasons.push(`Age ${age} (+${p})`);
+  if (fog){ score += 25; reasons.push("Dense fog (+25)"); }
+  score = Math.min(100, score);
+  const level = score >= 65 ? "red" : score >= 30 ? "yellow" : "green";
+  const advice_hi = {
+    red:"Aaj ghar par raho. Bahut thand aur kohra hai, garam kapde pehno, dawai time par lo.",
+    yellow:"Savdhaan. Dhoop nikalne ke baad bahar jao, garam kapde zaroor pehno.",
+    green:"Aaj bahar ja sakte ho. Halki garam jacket pehen lo."
+  }[level];
+  return {score, level, reasons, advice_hi, tmin, fog, source, alert_sent:false};
+}
+async function liveWeather(place, coords){
+  const lat = coords.lat, lon = coords.lon;
+  const u = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
+    `&current=temperature_2m,relative_humidity_2m,wind_speed_10m&daily=temperature_2m_min,weather_code,sunrise&hourly=weather_code,relative_humidity_2m,wind_speed_10m` +
+    `&forecast_days=3&timezone=Asia%2FKolkata`;
+  const d = await fetchJSON(u);
+  const tmin = d.daily.temperature_2m_min[0];
+  const h = d.hourly, codes = (h.weather_code||[]).slice(0,12),
+        hum = (h.relative_humidity_2m||[]).slice(0,12),
+        wind = (h.wind_speed_10m||[]).slice(0,12);
+  const fog = codes.some(c => c===45 || c===48) ||
+              hum.some((v,i) => (v||0) >= 88 && (wind[i]||99) <= 10);
+  const forecast = d.daily.temperature_2m_min.map((tm,i)=>({
+    date:d.daily.time[i], tmin:tm, fog:[45,48].includes((d.daily.weather_code||[])[i])}));
+  const cur = d.current || {};
+  const conditions = {temp:cur.temperature_2m, wind:cur.wind_speed_10m,
+    humidity:cur.relative_humidity_2m,
+    sunrise:((d.daily.sunrise||[])[0]||'').slice(11,16)};
+  return {tmin, fog, forecast, conditions};
+}
+function voice(){
+  const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!R){ $('card').className='result yellow'; $('card').textContent=t().micDenied; return; }
+  const btn = $('b-voice'), label = btn.textContent;
+  btn.classList.add('listening'); btn.textContent = t().listening;
+  const done = () => { btn.classList.remove('listening'); btn.textContent = label; };
+  const r = new R(); r.lang = $('lang').value;
+  r.onresult = e => { const said = e.results[0][0].transcript || '';
+    $('heard').textContent = t().heard + ' ' + said;
+    const low = said.toLowerCase();
+    for (const name of Object.keys(PLACES)) if (low.includes(name)) $('place').value = name;
+    done(); syncChips(); check(false); };
+  r.onerror = e => { done();
+    if (e && (e.error === 'not-allowed' || e.error === 'service-not-allowed')){
+      $('card').className = 'result yellow'; $('card').dataset.done = '1';
+      $('card').textContent = t().micDenied;
+    } else check(false); };
+  r.onend = done; r.start();
+}
+async function check(alert){
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  $('card').className = 'result'; $('card').textContent = t().checking;
+  const age = clampAge(), mode = $('mode').value;
+  let r = null, coords = null;
+  if (!DEMO[mode]){
+    try{ coords = $('place').value.trim() ? await resolvePlace($('place').value) : null; }catch(e){ coords = null; }
+    if (!coords){
+      $('card').className = 'result yellow'; $('card').dataset.done = '1';
+      $('card').textContent = t().notFound; return;
+    }
+  }
+  if (!API.includes("PASTE_")){
+    try{
+      r = await fetchJSON(API, {method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({place:$('place').value, age, alert, mode, lat:coords?coords.lat:null, lon:coords?coords.lon:null})});
+      if (!r || typeof r.score !== 'number' || !r.level) r = null;
+    }catch(e){ r = null; }
+  }
+  if (!r){
+    if (DEMO[mode]){
+      r = evaluate(DEMO[mode].tmin, age, DEMO[mode].fog, "demo:" + mode);
+      r.forecast = DEMO_FORECAST[mode].map((tm,i)=>({tmin:tm, fog:(mode==='foggy'||mode==='cold-snap') && i<2}));
+      r.conditions = {temp:DEMO[mode].tmin + 1, wind:mode==='mild'?9:5,
+        humidity:DEMO[mode].fog?94:62, sunrise:'07:02'};
+    } else {
+      try{
+        const w = await liveWeather($('place').value, coords);
+        r = evaluate(w.tmin, age, w.fog, "live:open-meteo");
+        r.forecast = w.forecast;
+        r.conditions = w.conditions;
+      }catch(e){
+        r = evaluate(6, age, false, "cache-fallback");
+      }
+    }
+    if (alert) r.alert_note = t().alertNote;
+  }
+  if (alert && !r.alert_sent && !r.alert_note) r.alert_note = t().alertNote;
+  const x = t(); const icon = x[r.level]; const advice = x.advice[r.level];
+  $('card').className = 'result ' + r.level;
+  $('card').textContent = "";
+  const lines = [icon, `${x.risk} ${r.score}/100 · ${r.tmin}°C`, advice,
+                 (r.source.startsWith('demo') ? x.srcDemo : r.source === 'live' || r.source.startsWith('live') ? x.srcLive : x.srcCache) + (r.alert_sent ? ' · ' + x.alertSent : '') +
+                 (r.alert_note ? ' · ' + r.alert_note : '') + ' · ' + x.lastUpdate + ' ' + new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})];
+  lines.forEach((t,i)=>{
+    const d = document.createElement(i===3 ? 'small' : 'div');
+    d.textContent = t; $('card').appendChild(d);
+  });
+  $('reasons').textContent = '';
+  (r.reasons||[]).forEach(reason=>{
+    const local = reason.replace(/Min temp/, x.temp).replace(/^Age/, x.age).replace(/Dense fog/, x.fogWord);
+    const s = document.createElement('span');
+    s.className = 'chip'; s.textContent = local; $('reasons').appendChild(s);
+  });
+  $('card').dataset.done = '1';
+  $('meter').classList.add('on'); $('meter-pin').style.left = 'calc(' + r.score + '% - 3px)';
+  renderForecast(r.forecast, age);
+  renderDial(r.score, r.level);
+  $('b-read').hidden = false;
+  $('why-risk').hidden = false;
+  $('demo-badge').hidden = !(DEMO[mode] || String(r.source||'').startsWith('cache'));
+  renderConditions(r.conditions);
+  lastResult = {score:r.score, level:r.level, advice, tmin:r.tmin};
+  saveProfile();
+  speak(advice);
+}
+async function fine(){
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  let sent = false;
+  if (!API.includes("PASTE_")){
+    try{
+      const r = await fetchJSON(API, {method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({checkin:true, place:$('place').value, age:clampAge()})});
+      sent = !!r.alert_sent;
+    }catch(e){ sent = false; }
+  }
+  $('card').className = 'result green';
+  try{ localStorage.setItem('thand-last-fine',
+    new Date().toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})); }catch(e){}
+  showLastCheckin();
+  $('card').dataset.done = '1'; $('card').textContent = sent ? t().fineMsg : t().fineLocal;
+  speak(t().fineSpeak);
+}
+
+const HOW = {
+"mr-IN":{title:"कसे वापरावे",
+ steps:["गाव / शहर, वय आणि भाषा निवडा. उदाहरण: Shirpur, वय 72, मराठी.",
+ "🎤 आवाजाने विचारा बटण दाबून बोला: \"आज बाहेर जाऊ का?\" किंवा ✅ आता तपासा दाबा.",
+ "निर्णय पहा आणि ऐका: 🟢 बाहेर जा, 🟡 सावधान, किंवा 🔴 घरी राहा. धोका गुण आणि कारणेही दिसतात.",
+ "सगळे ठीक असेल तर 🙏 मी ठीक आहे दाबा. मदत हवी असेल तर 👨‍👩‍👧 कुटुंबाला कळवा दाबा."],
+ exTitle:"उदाहरण",
+ example:"आजोबा, वय 72, Shirpur. सकाळी खूप थंडी (2°C) आणि दाट धुके आहे. त्यांनी आवाजाने विचारले: \"आज बाहेर जाऊ का?\" उत्तर आले: 🔴 घरी राहा, धोका 87/100. कारणे: कमी तापमान +48, वय +14, दाट धुके +25. सल्ला आवाजात ऐकला: \"आज घरी राहा, गरम कपडे घाला, औषध वेळेवर घ्या.\" मग त्यांनी 🙏 मी ठीक आहे दाबले, कुटुंबाला कळले."},
+"hi-IN":{title:"कैसे उपयोग करें",
+ steps:["गाँव / शहर, उम्र और भाषा चुनिए। उदाहरण: Shirpur, उम्र 72, हिंदी।",
+ "🎤 आवाज़ से पूछिए बटन दबाकर बोलिए: \"आज बाहर जाऊं क्या?\" या ✅ अभी जाँचिए दबाइए।",
+ "निर्णय देखिए और सुनिए: 🟢 बाहर जाइए, 🟡 सावधान, या 🔴 घर पर रहिए। खतरा अंक और कारण भी दिखते हैं।",
+ "सब ठीक हो तो 🙏 मैं ठीक हूँ दबाइए। मदद चाहिए तो 👨‍👩‍👧 परिवार को बताइए दबाइए।"],
+ exTitle:"उदाहरण",
+ example:"दादा जी, उम्र 72, Shirpur। सुबह बहुत ठंड (2°C) और घना कोहरा है। उन्होंने आवाज़ से पूछा: \"आज बाहर जाऊं क्या?\" उत्तर आया: 🔴 घर पर रहिए, खतरा 87/100। कारण: कम तापमान +48, उम्र +14, घना कोहरा +25। सलाह आवाज़ में सुनी: \"आज घर पर रहो, गर्म कपड़े पहनो, दवाई समय पर लो।\" फिर उन्होंने 🙏 मैं ठीक हूँ दबाया, परिवार को पता चल गया।"},
+"en-IN":{title:"How to use",
+ steps:["Choose place, age and language. Example: Shirpur, age 72, English.",
+ "Tap 🎤 Ask by voice and say: \"Should I go out today?\" or tap ✅ Check Now.",
+ "See and hear the decision: 🟢 Go out, 🟡 Be careful, or 🔴 Stay home. The risk score and reasons are shown too.",
+ "If all is well, tap 🙏 I am fine. If help is needed, tap 👨‍👩‍👧 Alert Family."],
+ exTitle:"Example",
+ example:"Grandpa, age 72, in Shirpur. The morning is very cold (2°C) with dense fog. He asks by voice: \"Should I go out today?\" The answer: 🔴 Stay home, risk 87/100. Reasons: low temperature +48, age +14, dense fog +25. He hears the advice: \"Stay home today, wear warm clothes, take medicine on time.\" Then he taps 🙏 I am fine, so the family knows he is okay."}
+};
+function showTab(which){
+  $('panel-app').hidden = which !== 'app';
+  $('panel-how').hidden = which !== 'how';
+  $('tab-app').classList.toggle('active', which === 'app');
+  $('tab-how').classList.toggle('active', which === 'how');
+}
+function showHow(lang){
+  const h = HOW[lang];
+  ['mr','hi','en'].forEach(k => $('how-'+k).classList.toggle('active', lang.startsWith(k)));
+  const box = $('how-content'); box.textContent = '';
+  const title = document.createElement('h2'); title.textContent = h.title; box.appendChild(title);
+  const ol = document.createElement('ol');
+  h.steps.forEach(st => { const li = document.createElement('li'); li.textContent = st; ol.appendChild(li); });
+  box.appendChild(ol);
+  const ex = document.createElement('div'); ex.className = 'example';
+  const eh = document.createElement('h3'); eh.textContent = h.exTitle; ex.appendChild(eh);
+  const ep = document.createElement('p'); ep.textContent = h.example; ex.appendChild(ep);
+  box.appendChild(ex);
+}
+const params = new URLSearchParams(location.search);
+if (params.get('lang')) $('lang').value = params.get('lang');
+if (params.get('mode')) $('mode').value = params.get('mode');
+if (params.get('place')) $('place').value = params.get('place');
+if (params.get('age')) $('age').value = params.get('age');
+let startNight = false;
+try{ startNight = localStorage.getItem('thand-theme') === 'night'; }catch(e){}
+if (params.get('theme') === 'night') startNight = true;
+if (params.get('theme') === 'day') startNight = false;
+try{
+  const prof = JSON.parse(localStorage.getItem('thand-profile') || 'null');
+  if (prof && !params.get('place')) $('place').value = prof.place || $('place').value;
+  if (prof && !params.get('age')) $('age').value = prof.age || $('age').value;
+  if (prof && !params.get('lang')) $('lang').value = prof.lang || $('lang').value;
+  if (localStorage.getItem('thand-text') === 'large') toggleText();
+}catch(e){}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+$('mode').addEventListener('change', syncDemoBadge);
+$('place').addEventListener('input', syncChips);
+try{ const fam = JSON.parse(localStorage.getItem('thand-family') || 'null');
+  if (fam){ $('fam-name').value = fam.name || ''; $('fam-phone').value = fam.phone || ''; } }catch(e){}
+applyLang();
+setTheme(startNight);
+showHow($('lang').value);
+if (params.get('tab') === 'how') showTab('how');
+if (params.get('drawer') === '1'){ $('drawer').style.transition='none'; openDrawer(); }
+if (params.get('auto') === '1') check(false);
+</script>
+</body></html>

@@ -1,0 +1,4 @@
+Thand Suraksha v20 FINAL - 19 Dec 2026. Use this zip, ignore v19 and earlier.
+Cross-check audit fixes: backend demo scenarios + conditions/forecast parity with frontend,
+0C bug, degree symbol, judgeTour sync, new tests. Verified 87/38/18 via backend handler.
+FREEZE - deploy/demo/submit 20 Dec.
