@@ -31,4 +31,14 @@ for mode, score, level in [("pune-moderate", 38, "yellow"), ("nashik-safe", 18, 
     r = json.loads(handler({"body": json.dumps({"age": 72, "mode": mode})})["body"])
     assert (r["score"], r["level"]) == (score, level) and len(r["forecast"]) == 3 and "conditions" in r, (mode, r)
 assert evaluate(0, 72, False, "t")["score"] == 74
+# Targeted email validation and honest no-SNS responses
+from lambda_function import clean_email
+assert clean_email("  Family@Example.COM ") == "family@example.com"
+assert clean_email("not-an-email") == ""
+r = json.loads(handler({"body": json.dumps({"subscribe_email": True, "email": "bad-email"})})["body"])
+assert r["email_status"] == "invalid_email" and r["alert_sent"] is False
+r = json.loads(handler({"body": json.dumps({"subscribe_email": True, "email": "test@example.com"})})["body"])
+assert r["email_status"] == "no_sns" and r["email_used"] == "test@example.com"
+r = json.loads(handler({"body": json.dumps({"send_email": True, "email": "test@example.com", "age": 72, "mode": "cold-snap"})})["body"])
+assert r["email_status"] == "no_sns" and r["score"] == 87 and r["alert_sent"] is False
 print("ALL TESTS PASS")

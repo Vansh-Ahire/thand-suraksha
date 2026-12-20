@@ -1,4 +1,101 @@
-import json, urllib.request, os
+import json, urllib.request, os, re
+
+EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$")
+
+def clean_email(raw):
+    if not raw or not isinstance(raw, str):
+        return ""
+    e = raw.strip().lower()
+    if len(e) > 254 or not EMAIL_RE.match(e):
+        return ""
+    return e
+
+def list_all_subs(sns, topic_arn):
+    subs = []
+    kwargs = {"TopicArn": topic_arn}
+    while True:
+        resp = sns.list_subscriptions_by_topic(**kwargs)
+        subs.extend(resp.get("Subscriptions") or [])
+        token = resp.get("NextToken")
+        if not token:
+            break
+        kwargs["NextToken"] = token
+    return subs
+
+def scoped_policy(endpoint):
+    return json.dumps({"target_email": [endpoint.strip().lower(), "broadcast"]})
+
+def ensure_filter_policies(sns, subs):
+    for s in subs:
+        if s.get("Protocol") != "email":
+            continue
+        arn = s.get("SubscriptionArn") or ""
+        ep = (s.get("Endpoint") or "").strip().lower()
+        if not arn.startswith("arn:aws:sns:") or not ep:
+            continue
+        want = scoped_policy(ep)
+        try:
+            attrs = sns.get_subscription_attributes(SubscriptionArn=arn).get("Attributes") or {}
+            cur_raw = attrs.get("FilterPolicy") or ""
+            cur_ok = False
+            if cur_raw:
+                try:
+                    cur = json.loads(cur_raw)
+                    cur_ok = set(cur.get("target_email") or []) == {ep, "broadcast"}
+                except Exception:
+                    cur_ok = False
+            if not cur_ok:
+                sns.set_subscription_attributes(
+                    SubscriptionArn=arn,
+                    AttributeName="FilterPolicy",
+                    AttributeValue=want,
+                )
+        except Exception:
+            pass
+
+def ensure_email_subscription(sns, topic_arn, target_email):
+    subs = list_all_subs(sns, topic_arn)
+    match = next(
+        (s for s in subs if s.get("Protocol") == "email"
+         and (s.get("Endpoint") or "").strip().lower() == target_email),
+        None,
+    )
+    if not match:
+        sns.subscribe(
+            TopicArn=topic_arn,
+            Protocol="email",
+            Endpoint=target_email,
+            Attributes={
+                "FilterPolicy": scoped_policy(target_email),
+                "FilterPolicyScope": "MessageAttributes",
+            },
+        )
+        return "confirmation_sent", subs
+    arn = match.get("SubscriptionArn") or ""
+    if arn == "PendingConfirmation" or not arn.startswith("arn:aws:sns:"):
+        return "pending_confirmation", subs
+    return "confirmed", subs
+
+def send_sns_message(topic_arn, subject, message, target_email=""):
+    import boto3
+    sns = boto3.client("sns")
+    if target_email:
+        status, subs = ensure_email_subscription(sns, topic_arn, target_email)
+        if status != "confirmed":
+            return False, status
+        ensure_filter_policies(sns, subs)
+        attr_val = target_email
+    else:
+        attr_val = "broadcast"
+    sns.publish(
+        TopicArn=topic_arn,
+        Subject=subject[:100],
+        Message=message,
+        MessageAttributes={
+            "target_email": {"DataType": "String", "StringValue": attr_val}
+        },
+    )
+    return True, "sent"
 
 PLACES = {
     "shirpur": (21.35, 74.88),
@@ -123,27 +220,67 @@ def handler(event, ctx=None):
     r["alert_sent"] = False
     r["place_used"] = place
     r["place_supported"] = supported
-    if b.get("checkin"):
-        r["checkin"] = True
-        if os.environ.get("SNS_TOPIC_ARN"):
+    raw_email = b.get("email")
+    target_email = clean_email(raw_email)
+    if raw_email and not target_email:
+        r["email_status"] = "invalid_email"
+    elif target_email:
+        r["email_used"] = target_email
+    topic_arn = os.environ.get("SNS_TOPIC_ARN")
+
+    if b.get("subscribe_email"):
+        if not target_email:
+            r["email_status"] = "invalid_email"
+        elif not topic_arn:
+            r["email_status"] = "no_sns"
+        else:
             try:
                 import boto3
-                boto3.client("sns").publish(
-                    TopicArn=os.environ["SNS_TOPIC_ARN"],
-                    Subject="Thand Suraksha: I am fine",
-                    Message=f"Parent check-in: I am fine. Place {r['place_used']}, age {age}.")
-                r["alert_sent"] = True
-            except Exception:
-                pass
-    if b.get("alert") and os.environ.get("SNS_TOPIC_ARN"):
-        try:
-            import boto3
-            boto3.client("sns").publish(
-                TopicArn=os.environ["SNS_TOPIC_ARN"],
-                Subject="Thand Suraksha alert",
-                Message=f"Risk {r['score']}/100 {r['level']}. {r['advice_hi']}")
-            r["alert_sent"] = True
-        except Exception:
-            pass
+                sns = boto3.client("sns")
+                status, subs = ensure_email_subscription(sns, topic_arn, target_email)
+                if status == "confirmed":
+                    ensure_filter_policies(sns, subs)
+                r["email_status"] = status
+            except Exception as ex:
+                r["email_status"] = "error"
+                r["email_error"] = str(ex)[:120]
+
+    if b.get("checkin"):
+        r["checkin"] = True
+        if raw_email and not target_email:
+            r["email_status"] = "invalid_email"
+        elif topic_arn:
+            try:
+                sent, st = send_sns_message(
+                    topic_arn,
+                    "Thand Suraksha: I am fine",
+                    f"Parent check-in: I am fine. Place {r['place_used']}, age {age}.",
+                    target_email,
+                )
+                r["alert_sent"] = sent
+                r["email_status"] = st
+            except Exception as ex:
+                r["email_status"] = "error"
+                r["email_error"] = str(ex)[:120]
+
+    if b.get("alert") or b.get("send_email"):
+        if raw_email and not target_email:
+            r["email_status"] = "invalid_email"
+        elif topic_arn:
+            note = str(b.get("message") or "").strip()[:300]
+            subj = "Thand Suraksha report" if b.get("send_email") else "Thand Suraksha alert"
+            msg = f"Place: {r['place_used']}, Age: {age}, Min temp: {r['tmin']}C, Risk: {r['score']}/100 ({r['level'].upper()}).\n{r['advice_hi']}"
+            if note:
+                msg += f"\nNote: {note}"
+            try:
+                sent, st = send_sns_message(topic_arn, subj, msg, target_email)
+                r["alert_sent"] = sent
+                r["email_status"] = st
+            except Exception as ex:
+                r["email_status"] = "error"
+                r["email_error"] = str(ex)[:120]
+        elif b.get("send_email"):
+            r["email_status"] = "no_sns"
+
     headers["Content-Type"] = "application/json"
     return {"statusCode": 200, "headers": headers, "body": json.dumps(r)}

@@ -179,6 +179,13 @@ header{padding-left:64px;padding-right:64px}
 .drawer h2{margin-bottom:20px}
 .drawer-close{top:12px}
 @media(max-width:400px){h1{font-size:1.65rem;white-space:nowrap}.tagline{font-size:19px}}
+.emailbox{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+body.night .emailbox{border-top-color:#2b6ea3}
+.emailrow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;margin-top:6px}
+.emailbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+@media(max-width:520px){.emailrow,.emailbtns{grid-template-columns:1fr}}
+.emailbtns button{font-size:18px;padding:13px 12px}
+#email-status{margin:8px 0 0;min-height:20px;font-weight:600}
 .result>div:nth-child(2){white-space:nowrap}
 body.night .voice,body.night .primary{color:#0f1f18}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.voice.listening{animation:none}}
@@ -208,6 +215,7 @@ body.night .voice,body.night .primary{color:#0f1f18}
   <h3 id="drawer-family"></h3>
   <label><span id="l-famname"></span><input id="fam-name" autocomplete="off" placeholder="उदा. मुलगा / राजू"></label>
   <label><span id="l-famphone"></span><input id="fam-phone" type="tel" inputmode="tel" placeholder="98XXXXXXXX"></label>
+  <label><span id="l-famemail"></span><input id="fam-email" type="email" inputmode="email" autocomplete="email" placeholder="family@example.com"></label>
   <button id="fam-save" class="drawerbtn primary" onclick="saveFamily()"></button>
   <p class="note" id="fam-saved"></p>
   <button id="drawer-demo" class="drawerbtn" onclick="closeDrawer();openJudge()"></button>
@@ -277,6 +285,16 @@ body.night .voice,body.night .primary{color:#0f1f18}
     <button class="secondary" id="b-share" onclick="shareWhatsApp()"></button>
   </div>
 <p class="note" id="last-checkin"></p>
+<div class="emailbox">
+  <label><span id="l-email-sec"></span>
+    <input id="target-email" type="email" inputmode="email" autocomplete="email" placeholder="family@example.com">
+  </label>
+  <div class="emailbtns">
+    <button class="secondary" id="b-email-verify" onclick="verifyEmail()"></button>
+    <button class="primary" id="b-email-send" onclick="sendEmail()"></button>
+  </div>
+  <p class="note" id="email-status" aria-live="polite"></p>
+</div>
 </section>
 
 <details id="judge-box">
@@ -329,7 +347,7 @@ const I18N = {
  yellow:"सावधान. ऊन आल्यानंतर बाहेर जा, गरम कपडे नक्की घाला.",
  green:"आज बाहेर जाऊ शकता. हलके गरम जॅकेट घाला."},
  fineMsg:"🙏 ठीक आहे, कुटुंबाला कळवले.",fineSpeak:"ठीक आहे",alertSent:"कुटुंबाला कळवले ✅",
- alertNote:"कुटुंब सूचना साठी AWS SNS deploy लागेल",temp:"किमान तापमान",fogWord:"दाट धुके",checking:"तपासत आहे…",fineLocal:"🙏 ठीक आहे म्हणून नोंद झाली. कुटुंबाला संदेश पाठवण्यासाठी AWS deploy लागेल.",heard:"तुम्ही म्हणालात:",disclaimer:"हा धोका गुण अंदाज आहे, वैद्यकीय सल्ला नाही. त्रास होत असेल तर डॉक्टरांना भेटा.",srcLive:"थेट हवामान",srcDemo:"डेमो हवामान",srcCache:"जतन केलेले हवामान",forecast:"पुढील ३ दिवस",today:"आज",tomorrow:"उद्या",dayAfter:"परवा",notFound:"हे ठिकाण सापडले नाही. नाव तपासा किंवा Shirpur निवडा.",night:"🌙 रात्र मोड",day:"☀️ दिवस मोड",sos:"🆘 आपत्काल 112",share:"💬 WhatsApp वर कुटुंबाला पाठवा",tour:"▶ जज डेमो टूर",nowTemp:"आता",wind:"वारा",humidity:"आर्द्रता",sunrise:"सूर्योदय",lastFine:"शेवटची ठीक आहे नोंद:",noResult:"आधी तपासणी करा, मग पाठवा.",listening:"🎙️ ऐकत आहे… बोला",readAloud:"🔊 सल्ला पुन्हा ऐका",whyRisk:"धोका का वाढला?",demoActive:"⚠️ डेमो डेटा चालू आहे",bigText:"अ+ मोठे अक्षर",normalText:"अ- साधे अक्षर",menu:"मेनू",cities:"जतन केलेली शहरे",familyContact:"कुटुंब संपर्क",famName:"नाव",famPhone:"WhatsApp नंबर",save:"जतन करा",saved:"✅ जतन झाले",lastUpdate:"शेवटचे अपडेट:",micDenied:"🎙️ माइक परवानगी मिळाली नाही. ब्राउझर सेटिंगमध्ये माइक चालू करा किंवा ✅ आता तपासा दाबा.",famNamePh:"उदा. मुलगा / राजू"},
+ alertNote:"कुटुंब सूचना साठी AWS SNS deploy लागेल",temp:"किमान तापमान",fogWord:"दाट धुके",checking:"तपासत आहे…",fineLocal:"🙏 ठीक आहे म्हणून नोंद झाली. कुटुंबाला संदेश पाठवण्यासाठी AWS deploy लागेल.",heard:"तुम्ही म्हणालात:",disclaimer:"हा धोका गुण अंदाज आहे, वैद्यकीय सल्ला नाही. त्रास होत असेल तर डॉक्टरांना भेटा.",srcLive:"थेट हवामान",srcDemo:"डेमो हवामान",srcCache:"जतन केलेले हवामान",forecast:"पुढील ३ दिवस",today:"आज",tomorrow:"उद्या",dayAfter:"परवा",notFound:"हे ठिकाण सापडले नाही. नाव तपासा किंवा Shirpur निवडा.",night:"🌙 रात्र मोड",day:"☀️ दिवस मोड",sos:"🆘 आपत्काल 112",share:"💬 WhatsApp वर कुटुंबाला पाठवा",tour:"▶ जज डेमो टूर",nowTemp:"आता",wind:"वारा",humidity:"आर्द्रता",sunrise:"सूर्योदय",lastFine:"शेवटची ठीक आहे नोंद:",noResult:"आधी तपासणी करा, मग पाठवा.",listening:"🎙️ ऐकत आहे… बोला",readAloud:"🔊 सल्ला पुन्हा ऐका",whyRisk:"धोका का वाढला?",demoActive:"⚠️ डेमो डेटा चालू आहे",bigText:"अ+ मोठे अक्षर",normalText:"अ- साधे अक्षर",menu:"मेनू",cities:"जतन केलेली शहरे",familyContact:"कुटुंब संपर्क",famName:"नाव",famPhone:"WhatsApp नंबर",save:"जतन करा",saved:"✅ जतन झाले",lastUpdate:"शेवटचे अपडेट:",micDenied:"🎙️ माइक परवानगी मिळाली नाही. ब्राउझर सेटिंगमध्ये माइक चालू करा किंवा ✅ आता तपासा दाबा.",famNamePh:"उदा. मुलगा / राजू",famEmail:"ईमेल पत्ता",emailSec:"✉️ विशिष्ट ईमेलवर पाठवा",emailVerify:"✓ ईमेल सत्यापित करा",emailSend:"✉️ ईमेल पाठवा",emailInvalid:"कृपया योग्य ईमेल पत्ता टाका (उदा. name@gmail.com).",emailConfirmSent:"📩 पुष्टी लिंक या ईमेलवर पाठवली आहे. इनबॉक्समध्ये Confirm वर क्लिक करा आणि नंतर पाठवा:",emailPending:"⏳ या ईमेलने अजून पुष्टी केलेली नाही. इनबॉक्स/स्पॅममधील Confirm लिंकवर क्लिक करा:",emailConfirmed:"✅ ईमेल सत्यापित आणि तयार आहे:",emailSentTo:"✅ ईमेल पाठवला:",emailErr:"ईमेल पाठवता आला नाही. पुन्हा प्रयत्न करा.",emailNoSns:"विशिष्ट ईमेल पाठवण्यासाठी AWS SNS आवश्यक आहे.",emailChecking:"ईमेल तपासत आहे…",emailSending:"ईमेल पाठवत आहे…",voiceNoKw:"हा शब्द ओळखला नाही. कृपया म्हणा: \"आज बाहेर जाऊ का?\", \"थंडी आहे का?\", \"मी ठीक आहे\", किंवा \"कुटुंबाला कळवा\".",voiceRetry:"🎙️ आवाज ऐकू आला नाही. पुन्हा बटण दाबून बोला."},
 "hi-IN":{tagline:"दादा जी, आज बाहर जाऊं क्या?",setup:"1 · जानकारी",place:"गाँव / शहर",age:"उम्र",lang:"भाषा",
  appTab:"🏠 मुख्य",howTab:"📖 कैसे उपयोग करें",ask:"2 · पूछिए",voice:"🎤 आवाज़ से पूछिए",check:"✅ अभी जाँचिए",decision:"3 · आज का निर्णय",
  press:"बटन दबाइए",family:"4 · परिवार",fine:"🙏 मैं ठीक हूँ",alert:"👨‍👩‍👧 परिवार को बताइए",
@@ -338,7 +356,7 @@ const I18N = {
  yellow:"सावधान। धूप निकलने के बाद बाहर जाओ, गर्म कपड़े ज़रूर पहनो।",
  green:"आज बाहर जा सकते हो। हल्की गर्म जैकेट पहन लो।"},
  fineMsg:"🙏 ठीक है, परिवार को बता दिया।",fineSpeak:"ठीक है",alertSent:"परिवार को बता दिया ✅",
- alertNote:"परिवार अलर्ट के लिए AWS SNS deploy चाहिए",temp:"न्यूनतम तापमान",fogWord:"घना कोहरा",checking:"जाँच हो रही है…",fineLocal:"🙏 ठीक है, नोट हो गया। परिवार को संदेश भेजने के लिए AWS deploy चाहिए।",heard:"आपने कहा:",disclaimer:"यह खतरा अंक एक अनुमान है, चिकित्सा सलाह नहीं। तकलीफ़ हो तो डॉक्टर से मिलिए।",srcLive:"लाइव मौसम",srcDemo:"डेमो मौसम",srcCache:"सहेजा मौसम",forecast:"अगले 3 दिन",today:"आज",tomorrow:"कल",dayAfter:"परसों",notFound:"यह स्थान नहीं मिला। नाम जाँचिए या Shirpur चुनिए।",night:"🌙 रात मोड",day:"☀️ दिन मोड",sos:"🆘 आपातकाल 112",share:"💬 WhatsApp पर परिवार को भेजें",tour:"▶ जज डेमो टूर",nowTemp:"अभी",wind:"हवा",humidity:"नमी",sunrise:"सूर्योदय",lastFine:"आखिरी ठीक है नोट:",noResult:"पहले जाँच करें, फिर भेजें।",listening:"🎙️ सुन रहे हैं… बोलिए",readAloud:"🔊 सलाह फिर सुनें",whyRisk:"खतरा क्यों बढ़ा?",demoActive:"⚠️ डेमो डेटा चालू है",bigText:"अ+ बड़े अक्षर",normalText:"अ- सामान्य अक्षर",menu:"मेनू",cities:"सहेजे शहर",familyContact:"परिवार संपर्क",famName:"नाम",famPhone:"WhatsApp नंबर",save:"सहेजें",saved:"✅ सहेजा गया",lastUpdate:"आखिरी अपडेट:",micDenied:"🎙️ माइक अनुमति नहीं मिली। ब्राउज़र सेटिंग में माइक चालू करें या ✅ अभी जाँचें दबाएँ।",famNamePh:"उदा. बेटा / राजू"},
+ alertNote:"परिवार अलर्ट के लिए AWS SNS deploy चाहिए",temp:"न्यूनतम तापमान",fogWord:"घना कोहरा",checking:"जाँच हो रही है…",fineLocal:"🙏 ठीक है, नोट हो गया। परिवार को संदेश भेजने के लिए AWS deploy चाहिए।",heard:"आपने कहा:",disclaimer:"यह खतरा अंक एक अनुमान है, चिकित्सा सलाह नहीं। तकलीफ़ हो तो डॉक्टर से मिलिए।",srcLive:"लाइव मौसम",srcDemo:"डेमो मौसम",srcCache:"सहेजा मौसम",forecast:"अगले 3 दिन",today:"आज",tomorrow:"कल",dayAfter:"परसों",notFound:"यह स्थान नहीं मिला। नाम जाँचिए या Shirpur चुनिए।",night:"🌙 रात मोड",day:"☀️ दिन मोड",sos:"🆘 आपातकाल 112",share:"💬 WhatsApp पर परिवार को भेजें",tour:"▶ जज डेमो टूर",nowTemp:"अभी",wind:"हवा",humidity:"नमी",sunrise:"सूर्योदय",lastFine:"आखिरी ठीक है नोट:",noResult:"पहले जाँच करें, फिर भेजें।",listening:"🎙️ सुन रहे हैं… बोलिए",readAloud:"🔊 सलाह फिर सुनें",whyRisk:"खतरा क्यों बढ़ा?",demoActive:"⚠️ डेमो डेटा चालू है",bigText:"अ+ बड़े अक्षर",normalText:"अ- सामान्य अक्षर",menu:"मेनू",cities:"सहेजे शहर",familyContact:"परिवार संपर्क",famName:"नाम",famPhone:"WhatsApp नंबर",save:"सहेजें",saved:"✅ सहेजा गया",lastUpdate:"आखिरी अपडेट:",micDenied:"🎙️ माइक अनुमति नहीं मिली। ब्राउज़र सेटिंग में माइक चालू करें या ✅ अभी जाँचें दबाएँ।",famNamePh:"उदा. बेटा / राजू",famEmail:"ईमेल पता",emailSec:"✉️ किसी विशेष ईमेल पर भेजें",emailVerify:"✓ ईमेल सत्यापित करें",emailSend:"✉️ ईमेल भेजें",emailInvalid:"कृपया सही ईमेल पता लिखें (उदा. name@gmail.com).",emailConfirmSent:"📩 पुष्टि लिंक इस ईमेल पर भेजी गई है। इनबॉक्स में Confirm पर क्लिक करें और फिर भेजें:",emailPending:"⏳ इस ईमेल की पुष्टि अभी बाकी है। इनबॉक्स/स्पैम में Confirm लिंक पर क्लिक करें:",emailConfirmed:"✅ ईमेल सत्यापित और तैयार है:",emailSentTo:"✅ ईमेल भेजा गया:",emailErr:"ईमेल नहीं भेजा जा सका। फिर कोशिश करें।",emailNoSns:"विशेष ईमेल भेजने के लिए AWS SNS चाहिए।",emailChecking:"ईमेल जाँचा जा रहा है…",emailSending:"ईमेल भेजा जा रहा है…",voiceNoKw:"कीवर्ड नहीं मिला। कृपया कहिए: \"आज बाहर जाऊं क्या?\", \"ठंड है क्या?\", \"मैं ठीक हूँ\", या \"परिवार को बताइए\"।",voiceRetry:"🎙️ आवाज़ सुनाई नहीं दी। फिर से बटन दबाकर बोलिए।"},
 "en-IN":{tagline:"Grandpa, should I go out today?",setup:"1 · Parent setup",place:"Place",age:"Age",lang:"Language",
  appTab:"🏠 App",howTab:"📖 How to use",ask:"2 · Ask",voice:"🎤 Ask by voice",check:"✅ Check Now",decision:"3 · Today's decision",
  press:"Press Check Now",family:"4 · Family",fine:"🙏 I am fine",alert:"👨‍👩‍👧 Alert Family",
@@ -347,7 +365,7 @@ const I18N = {
  yellow:"Be careful. Go out after the sun comes out, and wear warm clothes.",
  green:"You can go out today. Wear a light warm jacket."},
  fineMsg:"🙏 Okay, family has been informed.",fineSpeak:"Okay",alertSent:"Family alert sent ✅",
- alertNote:"Family alert needs the AWS SNS deploy",temp:"Min temp",fogWord:"Dense fog",checking:"Checking…",fineLocal:"🙏 Marked as fine on this phone. Sending it to family needs the AWS deploy.",heard:"You said:",disclaimer:"This risk score is an estimate, not medical advice. See a doctor if unwell.",srcLive:"Live weather",srcDemo:"Demo weather",srcCache:"Saved weather",forecast:"Next 3 days",today:"Today",tomorrow:"Tomorrow",dayAfter:"Day after",notFound:"Place not found. Check the name or choose Shirpur.",night:"🌙 Night mode",day:"☀️ Day mode",sos:"🆘 Emergency 112",share:"💬 Send to family on WhatsApp",tour:"▶ Judge demo tour",nowTemp:"Now",wind:"Wind",humidity:"Humidity",sunrise:"Sunrise",lastFine:"Last I-am-fine:",noResult:"Check first, then send.",listening:"🎙️ Listening… speak now",readAloud:"🔊 Read advice aloud",whyRisk:"Why is the risk high?",demoActive:"⚠️ Demo data active",bigText:"A+ Large text",normalText:"A- Normal text",menu:"Menu",cities:"Saved cities",familyContact:"Family contact",famName:"Name",famPhone:"WhatsApp number",save:"Save",saved:"✅ Saved",lastUpdate:"Last updated:",micDenied:"🎙️ Mic permission denied. Enable mic in browser settings or tap Check now.",famNamePh:"e.g. Son / Raju"}
+ alertNote:"Family alert needs the AWS SNS deploy",temp:"Min temp",fogWord:"Dense fog",checking:"Checking…",fineLocal:"🙏 Marked as fine on this phone. Sending it to family needs the AWS deploy.",heard:"You said:",disclaimer:"This risk score is an estimate, not medical advice. See a doctor if unwell.",srcLive:"Live weather",srcDemo:"Demo weather",srcCache:"Saved weather",forecast:"Next 3 days",today:"Today",tomorrow:"Tomorrow",dayAfter:"Day after",notFound:"Place not found. Check the name or choose Shirpur.",night:"🌙 Night mode",day:"☀️ Day mode",sos:"🆘 Emergency 112",share:"💬 Send to family on WhatsApp",tour:"▶ Judge demo tour",nowTemp:"Now",wind:"Wind",humidity:"Humidity",sunrise:"Sunrise",lastFine:"Last I-am-fine:",noResult:"Check first, then send.",listening:"🎙️ Listening… speak now",readAloud:"🔊 Read advice aloud",whyRisk:"Why is the risk high?",demoActive:"⚠️ Demo data active",bigText:"A+ Large text",normalText:"A- Normal text",menu:"Menu",cities:"Saved cities",familyContact:"Family contact",famName:"Name",famPhone:"WhatsApp number",save:"Save",saved:"✅ Saved",lastUpdate:"Last updated:",micDenied:"🎙️ Mic permission denied. Enable mic in browser settings or tap Check now.",famNamePh:"e.g. Son / Raju",famEmail:"Email address",emailSec:"✉️ Send to specific email",emailVerify:"✓ Verify Email",emailSend:"✉️ Send Email",emailInvalid:"Please enter a valid email address (e.g. name@gmail.com).",emailConfirmSent:"📩 Confirmation link sent to this inbox. Click Confirm subscription, then send:",emailPending:"⏳ Still pending confirmation. Click the Confirm link in that inbox/spam:",emailConfirmed:"✅ Email verified and ready:",emailSentTo:"✅ Email sent to:",emailErr:"Could not send email. Please try again.",emailNoSns:"Sending to a specific email requires AWS SNS.",emailChecking:"Checking email…",emailSending:"Sending email…",voiceNoKw:"Keyword not recognized. Please say: \"Should I go out?\", \"cold\", \"weather\", \"I am fine\", or \"Alert family\".",voiceRetry:"🎙️ Could not hear clearly. Tap the button and try again."}
 };
 function t(){ return I18N[$('lang').value] || I18N['mr-IN']; }
 function setTheme(night){
@@ -379,6 +397,10 @@ function applyLang(){
   $('drawer-family').textContent = x.familyContact;
   $('l-famname').textContent = x.famName;
   $('l-famphone').textContent = x.famPhone;
+  $('l-famemail').textContent = x.famEmail;
+  $('l-email-sec').textContent = x.emailSec;
+  $('b-email-verify').textContent = x.emailVerify;
+  $('b-email-send').textContent = x.emailSend;
   $('fam-save').textContent = x.save;
   $('fam-name').placeholder = x.famNamePh;
   $('drawer-demo').textContent = x.tour;
@@ -420,9 +442,72 @@ function closeDrawer(){ $('drawer').classList.remove('open'); $('drawer-overlay'
 function openJudge(){ const d = $('judge-box'); d.open = true;
   d.scrollIntoView({behavior:'smooth'}); }
 function saveFamily(){
+  const em = $('fam-email').value.trim().toLowerCase();
+  if ($('target-email')) $('target-email').value = em;
   try{ localStorage.setItem('thand-family', JSON.stringify(
-    {name:$('fam-name').value.trim(), phone:$('fam-phone').value.replace(/\D/g,'')})); }catch(e){}
+    {name:$('fam-name').value.trim(), phone:$('fam-phone').value.replace(/\D/g,''), email:em})); }catch(e){}
   $('fam-saved').textContent = t().saved;
+}
+function getTargetEmail(){
+  const v = ($('target-email') ? $('target-email').value : '').trim().toLowerCase();
+  if (v) return v;
+  try{ return ((JSON.parse(localStorage.getItem('thand-family')||'{}').email)||'').trim().toLowerCase(); }catch(e){ return ''; }
+}
+function isValidEmail(e){
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e) && e.length <= 254;
+}
+function showEmailStatus(status, email){
+  const x = t(), el = $('email-status');
+  if (!el) return;
+  const map = {
+    invalid_email: x.emailInvalid,
+    confirmation_sent: x.emailConfirmSent + ' ' + email,
+    pending_confirmation: x.emailPending + ' ' + email,
+    confirmed: x.emailConfirmed + ' ' + email,
+    sent: x.emailSentTo + ' ' + email,
+    no_sns: x.emailNoSns,
+    error: x.emailErr
+  };
+  el.textContent = map[status] || '';
+}
+function syncEmailInputs(fromId){
+  const src = $(fromId);
+  if (!src) return;
+  const val = src.value.trim();
+  if (fromId !== 'fam-email' && $('fam-email')) $('fam-email').value = val;
+  if (fromId !== 'target-email' && $('target-email')) $('target-email').value = val;
+  try{
+    const fam = JSON.parse(localStorage.getItem('thand-family')||'{}');
+    fam.email = val.toLowerCase();
+    localStorage.setItem('thand-family', JSON.stringify(fam));
+  }catch(e){}
+}
+async function verifyEmail(){
+  const em = getTargetEmail();
+  if (!isValidEmail(em)){ showEmailStatus('invalid_email', em); return; }
+  syncEmailInputs('target-email');
+  $('email-status').textContent = t().emailChecking;
+  if (API.includes("PASTE_")){ showEmailStatus('no_sns', em); return; }
+  try{
+    const r = await fetchJSON(API, {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({subscribe_email:true, email:em, place:$('place').value, age:clampAge(), mode:$('mode').value})});
+    showEmailStatus(r.email_status || 'error', em);
+  }catch(e){ showEmailStatus('error', em); }
+}
+async function sendEmail(){
+  const em = getTargetEmail();
+  if (!isValidEmail(em)){ showEmailStatus('invalid_email', em); return; }
+  syncEmailInputs('target-email');
+  $('email-status').textContent = t().emailSending;
+  if (API.includes("PASTE_")){ showEmailStatus('no_sns', em); return; }
+  try{
+    const age = clampAge(), mode = $('mode').value;
+    let coords = null;
+    if (!DEMO[mode]){ try{ coords = $('place').value.trim() ? await resolvePlace($('place').value) : null; }catch(e){} }
+    const r = await fetchJSON(API, {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({send_email:true, email:em, place:$('place').value, age, mode, lat:coords?coords.lat:null, lon:coords?coords.lon:null})});
+    showEmailStatus(r.alert_sent ? 'sent' : (r.email_status || 'error'), em);
+  }catch(e){ showEmailStatus('error', em); }
 }
 function familyPhone(){
   try{ return (JSON.parse(localStorage.getItem('thand-family')||'{}').phone||''); }catch(e){ return ''; }
@@ -563,6 +648,31 @@ async function liveWeather(place, coords){
     sunrise:((d.daily.sunrise||[])[0]||'').slice(11,16)};
   return {tmin, fog, forecast, conditions};
 }
+const PLACE_ALIASES = {
+  Shirpur:["shirpur","शिरपूर","शिरपुर"],
+  Dhule:["dhule","धुळे","धुले"],
+  Pune:["pune","पुणे"],
+  Delhi:["delhi","दिल्ली","new delhi"],
+  Nashik:["nashik","नाशिक","नासिक"],
+  Nagpur:["nagpur","नागपूर","नागपुर"],
+  Mumbai:["mumbai","मुंबई","bombay"]
+};
+const VOICE_FINE_KW = ["मी ठीक","ठीक आहे","मैं ठीक","ठीक हूँ","ठीक हूं","i am fine","im fine","i'm fine","me thik","main thik","thik aahe","thik hoon","all good"];
+const VOICE_ALERT_KW = ["कुटुंबाला कळवा","कुटुंबाला","परिवार को बता","परिवार को","मदत","बचाओ","alert family","send alert","help me","emergency","call family","madat","madad","sos"];
+const VOICE_CHECK_KW = [
+  "बाहेर","जाऊ","थंड","थंडी","धुक","धुके","हवामान","हवा","तापमान","सुरक्षा","तपास","सकाळ","वातावरण",
+  "बाहर","जाऊं","जाऊँ","ठंड","ठंडी","सर्दी","कोहरा","कोहर","मौसम","जांच","जाँच",
+  "go out","outside","cold","weather","fog","foggy","temperature","temp","safe","safety","risk","forecast","check",
+  "baher","bahar","jau","thand","thandi","sardi","mausam","hawaman","hawa","kohra","dhuke","dhuka"
+];
+function matchVoiceIntent(said){
+  const low = (said || '').trim().toLowerCase();
+  if (!low) return null;
+  if (VOICE_ALERT_KW.some(k => low.includes(k))) return 'alert';
+  if (VOICE_FINE_KW.some(k => low.includes(k))) return 'fine';
+  if (VOICE_CHECK_KW.some(k => low.includes(k))) return 'check';
+  return null;
+}
 function voice(){
   const R = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!R){ $('card').className='result yellow'; $('card').textContent=t().micDenied; return; }
@@ -570,16 +680,33 @@ function voice(){
   btn.classList.add('listening'); btn.textContent = t().listening;
   const done = () => { btn.classList.remove('listening'); btn.textContent = label; };
   const r = new R(); r.lang = $('lang').value;
-  r.onresult = e => { const said = e.results[0][0].transcript || '';
+  r.onresult = e => {
+    const said = (e.results[0][0].transcript || '').trim();
     $('heard').textContent = t().heard + ' ' + said;
     const low = said.toLowerCase();
-    for (const name of Object.keys(PLACES)) if (low.includes(name)) $('place').value = name;
-    done(); syncChips(); check(false); };
+    for (const [city, aliases] of Object.entries(PLACE_ALIASES)){
+      if (aliases.some(a => low.includes(a))){ $('place').value = city; selectedCoords = null; break; }
+    }
+    done(); syncChips();
+    const intent = matchVoiceIntent(said);
+    if (intent === 'alert'){ check(true); }
+    else if (intent === 'fine'){ fine(); }
+    else if (intent === 'check'){ check(false); }
+    else {
+      $('card').className = 'result yellow'; $('card').dataset.done = '1';
+      $('card').textContent = t().voiceNoKw;
+      speak(t().voiceNoKw);
+    }
+  };
   r.onerror = e => { done();
     if (e && (e.error === 'not-allowed' || e.error === 'service-not-allowed')){
       $('card').className = 'result yellow'; $('card').dataset.done = '1';
       $('card').textContent = t().micDenied;
-    } else check(false); };
+    } else {
+      $('card').className = 'result yellow'; $('card').dataset.done = '1';
+      $('card').textContent = t().voiceRetry;
+    }
+  };
   r.onend = done; r.start();
 }
 async function check(alert){
@@ -594,11 +721,15 @@ async function check(alert){
       $('card').textContent = t().notFound; return;
     }
   }
+  const targetEmail = alert ? getTargetEmail() : '';
+  if (alert && targetEmail && !isValidEmail(targetEmail)){
+    showEmailStatus('invalid_email', targetEmail);
+  }
   if (!API.includes("PASTE_")){
     try{
       r = await fetchJSON(API, {method:'POST',
         headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({place:$('place').value, age, alert, mode, lat:coords?coords.lat:null, lon:coords?coords.lon:null})});
+        body: JSON.stringify({place:$('place').value, age, alert, email:targetEmail || undefined, mode, lat:coords?coords.lat:null, lon:coords?coords.lon:null})});
       if (!r || typeof r.score !== 'number' || !r.level) r = null;
     }catch(e){ r = null; }
   }
@@ -620,7 +751,8 @@ async function check(alert){
     }
     if (alert) r.alert_note = t().alertNote;
   }
-  if (alert && !r.alert_sent && !r.alert_note) r.alert_note = t().alertNote;
+  if (alert && r.email_status) showEmailStatus(r.alert_sent ? 'sent' : r.email_status, targetEmail || r.email_used || '');
+  if (alert && !r.alert_sent && !r.alert_note && !r.email_status) r.alert_note = t().alertNote;
   const x = t(); const icon = x[r.level]; const advice = x.advice[r.level];
   $('card').className = 'result ' + r.level;
   $('card').textContent = "";
@@ -651,15 +783,17 @@ async function check(alert){
 }
 async function fine(){
   if ('speechSynthesis' in window) speechSynthesis.cancel();
-  let sent = false;
+  const targetEmail = getTargetEmail();
+  let sent = false, est = null;
   if (!API.includes("PASTE_")){
     try{
       const r = await fetchJSON(API, {method:'POST',
         headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({checkin:true, place:$('place').value, age:clampAge()})});
-      sent = !!r.alert_sent;
+        body: JSON.stringify({checkin:true, email:(targetEmail && isValidEmail(targetEmail)) ? targetEmail : undefined, place:$('place').value, age:clampAge()})});
+      sent = !!r.alert_sent; est = r.email_status || null;
     }catch(e){ sent = false; }
   }
+  if (targetEmail && est) showEmailStatus(sent ? 'sent' : est, targetEmail);
   $('card').className = 'result green';
   try{ localStorage.setItem('thand-last-fine',
     new Date().toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})); }catch(e){}
@@ -730,7 +864,11 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(
 $('mode').addEventListener('change', syncDemoBadge);
 $('place').addEventListener('input', syncChips);
 try{ const fam = JSON.parse(localStorage.getItem('thand-family') || 'null');
-  if (fam){ $('fam-name').value = fam.name || ''; $('fam-phone').value = fam.phone || ''; } }catch(e){}
+  if (fam){ $('fam-name').value = fam.name || ''; $('fam-phone').value = fam.phone || '';
+    if ($('fam-email')) $('fam-email').value = fam.email || '';
+    if ($('target-email')) $('target-email').value = fam.email || ''; } }catch(e){}
+if ($('target-email')) $('target-email').addEventListener('input', () => syncEmailInputs('target-email'));
+if ($('fam-email')) $('fam-email').addEventListener('input', () => syncEmailInputs('fam-email'));
 applyLang();
 setTheme(startNight);
 showHow($('lang').value);
