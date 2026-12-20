@@ -8,7 +8,7 @@
 2. Tap **Judge Demo Mode** → **Shirpur** (`87/100 RED`: Temp `+48`, Age `+14`, Fog `+25`)
 3. Change **Age 72 → 40** → Tap **Check** (drops live to `73/100`)
 4. Test **Pune** (`38 YELLOW`) & **Nashik** (`18 GREEN`), then switch to **Live Mode** (demo badge off)
-- **AWS Region:** Asia Pacific (Sydney) `ap-southeast-2` — Amplify Hosting (HTTPS), S3 static backup, HTTP API Gateway, Python 3.12 Lambda, Amazon SNS (family alerts & check-in), Monthly Budget Alert
+- **AWS Region:** Asia Pacific (Sydney) `ap-southeast-2` — AWS Amplify Hosting (HTTPS), S3 static backup, HTTP API Gateway, Python 3.12 Lambda, Amazon SNS (family alerts & check-in), Monthly Budget Alert
 
 Voice companion for ageing parents in winter. A parent asks in **Marathi, Hindi or English** —
 "आज बाहेर जाऊ का?" — and gets one clear decision: 🟢 go out, 🟡 be careful, or 🔴 stay home,
@@ -41,7 +41,7 @@ Weather apps show numbers; Thand Suraksha gives one decision, in their language,
 ## Architecture
 ```
 Parent (phone browser, HTTPS)
-  -> static frontend (S3 + CloudFront, or Amplify)
+  -> static frontend (AWS Amplify Hosting)
   -> API Gateway (POST /check)
   -> Lambda (Python): weather + risk score + reasons
   -> Open-Meteo (live weather)
@@ -62,7 +62,7 @@ Backend tests: `python3 test_backend.py` -> `ALL TESTS PASS`
 3. API Gateway: HTTP API, `POST /check` -> Lambda, CORS allow POST/OPTIONS.
    Add throttling; restrict CORS origin to your frontend domain after deploy.
 4. Paste the API URL into `const API = "..."` in `frontend/index.html`.
-5. Host the frontend on HTTPS: S3 + CloudFront, or Amplify. Plain S3 HTTP blocks the phone mic.
+5. Host the frontend on HTTPS: AWS Amplify Hosting. Plain S3 HTTP blocks the phone mic.
 6. SNS (optional): create topic, subscribe family email/phone, confirm the subscription.
 
 ## Honest limitations
@@ -72,4 +72,4 @@ Backend tests: `python3 test_backend.py` -> `ALL TESTS PASS`
 - Voice quality depends on the phone/browser Marathi/Hindi speech support.
 
 ## Team
-Team 4 Daku — Pranav Chaudhari (leader), Vansh Ahire. Winter Hacks, 17-20 Dec 2026.
+Team 4 Daku — Winter Hacks, 17-20 Dec 2026. [Pranav Chaudhari](https://github.com/Pranav-Chaudhari07) (Leader), [Vansh Ahire](https://github.com/Vansh-Ahire), [Pratik Nikwade](https://github.com/PratikNikwade), [Darshan Shinde](https://github.com/darshan-shinde-63).
