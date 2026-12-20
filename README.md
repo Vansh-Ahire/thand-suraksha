@@ -1,7 +1,13 @@
 # Thand Suraksha — Winter Hacks (Team 4 Daku)
 
 - **Live App (HTTPS):** https://main.d1wsa2zqq2it2z.amplifyapp.com
-- **Demo Video:** _Add your `< 3 min` YouTube / Drive link here_
+- **Demo Video:** https://youtu.be/P5wAQ3DgVcE
+
+### Judge 30-Second Test Guide
+1. Open **Live App:** https://main.d1wsa2zqq2it2z.amplifyapp.com
+2. Tap **Judge Demo Mode** → **Shirpur** (`87/100 RED`: Temp `+48`, Age `+14`, Fog `+25`)
+3. Change **Age 72 → 40** → Tap **Check** (drops live to `73/100`)
+4. Test **Pune** (`38 YELLOW`) & **Nashik** (`18 GREEN`), then switch to **Live Mode** (demo badge off)
 - **AWS Region:** Asia Pacific (Sydney) `ap-southeast-2` — Amplify Hosting (HTTPS), S3 static backup, HTTP API Gateway, Python 3.12 Lambda, Amazon SNS (family alerts & check-in), Monthly Budget Alert
 
 Voice companion for ageing parents in winter. A parent asks in **Marathi, Hindi or English** —
