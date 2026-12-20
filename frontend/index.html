@@ -673,41 +673,102 @@ function matchVoiceIntent(said){
   if (VOICE_CHECK_KW.some(k => low.includes(k))) return 'check';
   return null;
 }
+let voiceState = null;
+function stopVoice(processNow){
+  const st = voiceState;
+  if (!st) return;
+  voiceState = null;
+  clearTimeout(st.timer);
+  clearInterval(st.tick);
+  try{ st.rec.onend = null; st.rec.onerror = null; st.rec.onresult = null; st.rec.stop(); }catch(e){}
+  const btn = $('b-voice');
+  btn.classList.remove('listening');
+  btn.textContent = t().voice;
+  if (!processNow) return;
+  const said = (st.finalText + ' ' + st.interimText).trim();
+  if (st.fatalError){
+    $('card').className = 'result yellow'; $('card').dataset.done = '1';
+    $('card').textContent = t().micDenied;
+    return;
+  }
+  if (!said){
+    $('card').className = 'result yellow'; $('card').dataset.done = '1';
+    $('card').textContent = t().voiceRetry;
+    return;
+  }
+  $('heard').textContent = t().heard + ' ' + said;
+  const low = said.toLowerCase();
+  for (const [city, aliases] of Object.entries(PLACE_ALIASES)){
+    if (aliases.some(a => low.includes(a))){ $('place').value = city; selectedCoords = null; break; }
+  }
+  syncChips();
+  const intent = matchVoiceIntent(said);
+  if (intent === 'alert'){ check(true); }
+  else if (intent === 'fine'){ fine(); }
+  else if (intent === 'check'){ check(false); }
+  else {
+    $('card').className = 'result yellow'; $('card').dataset.done = '1';
+    $('card').textContent = t().voiceNoKw;
+    speak(t().voiceNoKw);
+  }
+}
 function voice(){
+  if (voiceState){ stopVoice(true); return; }
   const R = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!R){ $('card').className='result yellow'; $('card').textContent=t().micDenied; return; }
-  const btn = $('b-voice'), label = btn.textContent;
-  btn.classList.add('listening'); btn.textContent = t().listening;
-  const done = () => { btn.classList.remove('listening'); btn.textContent = label; };
-  const r = new R(); r.lang = $('lang').value;
+  if (!R){ $('card').className='result yellow'; $('card').dataset.done='1'; $('card').textContent=t().micDenied; return; }
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  const LISTEN_MS = 5000;
+  const btn = $('b-voice');
+  const r = new R();
+  r.lang = $('lang').value;
+  r.continuous = true;
+  r.interimResults = true;
+  const endAt = Date.now() + LISTEN_MS;
+  const st = {rec:r, finalText:'', interimText:'', fatalError:false, endAt, timer:null, tick:null};
+  voiceState = st;
+  const updateBtn = () => {
+    const left = Math.max(1, Math.ceil((st.endAt - Date.now()) / 1000));
+    btn.classList.add('listening');
+    btn.textContent = t().listening + ' (' + left + 's)';
+  };
+  updateBtn();
+  st.tick = setInterval(() => { if (voiceState === st) updateBtn(); }, 250);
+  st.timer = setTimeout(() => { if (voiceState === st) stopVoice(true); }, LISTEN_MS);
   r.onresult = e => {
-    const said = (e.results[0][0].transcript || '').trim();
-    $('heard').textContent = t().heard + ' ' + said;
-    const low = said.toLowerCase();
-    for (const [city, aliases] of Object.entries(PLACE_ALIASES)){
-      if (aliases.some(a => low.includes(a))){ $('place').value = city; selectedCoords = null; break; }
+    if (voiceState !== st) return;
+    let fin = '', inter = '';
+    for (let i = 0; i < e.results.length; i++){
+      const part = (e.results[i][0] && e.results[i][0].transcript) || '';
+      if (e.results[i].isFinal) fin += part + ' ';
+      else inter += part + ' ';
     }
-    done(); syncChips();
-    const intent = matchVoiceIntent(said);
-    if (intent === 'alert'){ check(true); }
-    else if (intent === 'fine'){ fine(); }
-    else if (intent === 'check'){ check(false); }
-    else {
-      $('card').className = 'result yellow'; $('card').dataset.done = '1';
-      $('card').textContent = t().voiceNoKw;
-      speak(t().voiceNoKw);
+    st.finalText = (st.savedFinal ? st.savedFinal + ' ' : '') + fin.trim();
+    st.interimText = inter.trim();
+    const preview = (st.finalText + ' ' + st.interimText).trim();
+    if (preview) $('heard').textContent = t().heard + ' ' + preview;
+  };
+  r.onerror = e => {
+    if (voiceState !== st) return;
+    if (e && (e.error === 'not-allowed' || e.error === 'service-not-allowed' || e.error === 'audio-capture')){
+      st.fatalError = true;
+      stopVoice(true);
     }
   };
-  r.onerror = e => { done();
-    if (e && (e.error === 'not-allowed' || e.error === 'service-not-allowed')){
-      $('card').className = 'result yellow'; $('card').dataset.done = '1';
-      $('card').textContent = t().micDenied;
-    } else {
-      $('card').className = 'result yellow'; $('card').dataset.done = '1';
-      $('card').textContent = t().voiceRetry;
+  r.onend = () => {
+    if (voiceState !== st) return;
+    if (Date.now() < st.endAt - 150){
+      st.savedFinal = (st.finalText + ' ' + st.interimText).trim();
+      st.interimText = '';
+      try{ r.start(); return; }catch(e){}
     }
+    stopVoice(true);
   };
-  r.onend = done; r.start();
+  try{
+    r.start();
+  }catch(e){
+    st.fatalError = true;
+    stopVoice(true);
+  }
 }
 async function check(alert){
   if ('speechSynthesis' in window) speechSynthesis.cancel();
